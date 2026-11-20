@@ -1827,7 +1827,6 @@
       const CONFIG = {
         email: "Mazenalkhadami123@gmail.com", // ← إيميلك
         phone: "+967 779 628 873", // الرقم اليمني
-        phoneSaudi: "+966 ********", // الرقم السعودي المؤقت
         whatsapp: "967779628873", // ← رقم الواتساب بدون + أو مسافات
         instagram: "https://www.instagram.com/l.i9iil",
         instagramName: "@l.i9iil",
@@ -1843,9 +1842,31 @@
         photo: "", // ← مسار صورتك مثل "me.jpg" (اتركها فاضية لتظهر الرسمة التقنية)
         projects: [
           {
+            name: "Multi Creatives",
+            ar: "موقع ويب احترافي ثنائي اللغة لشركة Multi Creatives، يقدّم الشركة وخدماتها السبعة ويعرض أعمالها ومشاريعها، مع مدونة ونماذج تفاعلية لطلبات الخدمات وعروض الأسعار، وأدوات مخصصة للطباعة وتجربة استخدام قابلة للتثبيت كتطبيق PWA.",
+            en: "A professional bilingual website for Multi Creatives, showcasing the company, its seven service categories, portfolio, and projects. It includes a blog, interactive service and quotation request flows, print-focused tools, and an installable PWA experience.",
+            tags: [
+              "Next.js",
+              "TypeScript",
+              "React",
+              "Tailwind CSS",
+              "PWA",
+              "Arabic & English",
+              "Vercel",
+            ],
+            demo: "https://multi-creative.vercel.app/",
+            code: "https://github.com/mazen-alkhadami/multi-creative",
+            status: {
+              ar: "منشور — متاح للزيارة",
+              en: "Live — available to visit",
+            },
+            c1: "#42D6B0",
+            c2: "#1D3444",
+          },
+          {
             name: "BOOST POINT CO.",
-            ar: "موقع تعريفي احترافي ثنائي اللغة لشركة بوست بوينت للدعاية والإعلان، يعرض الخدمات والأعمال ويتيح للعملاء التواصل وطلب عروض الأسعار.",
-            en: "A bilingual company website for Boost Point Co., showcasing advertising and printing services, a work gallery, and customer inquiry and quotation options.",
+            ar: "موقع ويب احترافي ثنائي اللغة لشركة بوست بوينت، يعرّف بالشركة وخدماتها ويتيح للعملاء التواصل وطلب عروض الأسعار.",
+            en: "A professional bilingual website for Boost Point Co., presenting the company and its services with a work gallery and customer inquiry and quotation options.",
             tags: [
               "Next.js",
               "TypeScript",
@@ -1932,28 +1953,6 @@
           en: [
             "AI & Automation",
             "Smart solutions and automation for repetitive tasks and time savings.",
-          ],
-        },
-        {
-          i: "✏️",
-          ar: [
-            "التصميم الجرافيكي",
-            "تصميم هويات بصرية ومواد إعلانية ومحتوى بصري احترافي يدعم حضور علامتك التجارية.",
-          ],
-          en: [
-            "Graphic Design",
-            "Professional visual identities, advertising materials, and creative assets that strengthen your brand.",
-          ],
-        },
-        {
-          i: "🎁",
-          ar: [
-            "المطبوعات الدعائية والهدايا الترويجية",
-            "تصميم وتجهيز البنرات والملصقات والفواتير والكروت والفلايرات والبروشورات والعلب والتغليف والهدايا الدعائية المخصصة.",
-          ],
-          en: [
-            "Promotional Printing & Gifts",
-            "Design and preparation of banners, stickers, invoices, business cards, flyers, brochures, boxes, packaging, and customized promotional gifts.",
           ],
         },
       ];
@@ -2318,12 +2317,12 @@
             `<figure class="card rv"><blockquote>${v[lang]}</blockquote><figcaption><b>${v.n[lang]}</b><small>${v.r[lang]}</small></figcaption></figure>`,
         ).join("");
         $("#links").innerHTML =
-          `<a href="mailto:${CONFIG.email}">${IC("mail")}${CONFIG.email}</a><a href="tel:${CONFIG.phone.replace(/\s/g, "")}">${IC("phone")}اليمن: ${CONFIG.phone}</a><span class="contact-phone-saudi">${IC("phone")}السعودية: ${CONFIG.phoneSaudi}</span><a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">${IC("whatsapp")}WhatsApp</a><a href="${CONFIG.instagram}" target="_blank" rel="noopener">${IC("instagram")}${CONFIG.instagramName}</a><a href="${CONFIG.github}" target="_blank" rel="noopener">${IC("github")}GitHub</a><a href="${CONFIG.linkedin}" target="_blank" rel="noopener">${IC("linkedin")}LinkedIn</a>`;
+          `<a href="mailto:${CONFIG.email}">${IC("mail")}${CONFIG.email}</a><a href="tel:${CONFIG.phone.replace(/\s/g, "")}">${IC("phone")}اليمن: ${CONFIG.phone}</a><a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">${IC("whatsapp")}WhatsApp</a><a href="${CONFIG.instagram}" target="_blank" rel="noopener">${IC("instagram")}${CONFIG.instagramName}</a><a href="${CONFIG.github}" target="_blank" rel="noopener">${IC("github")}GitHub</a><a href="${CONFIG.linkedin}" target="_blank" rel="noopener">${IC("linkedin")}LinkedIn</a>`;
         $("#ftNav").innerHTML = IDS.map(
           (id) => `<a href="#/${id}">${t[id]}</a>`,
         ).join("");
         $("#ftCt").innerHTML =
-          `<a href="mailto:${CONFIG.email}">${CONFIG.email}</a><div class="footer-phone"><span>اليمن:</span> <b dir="ltr">${CONFIG.phone}</b></div><div class="footer-phone"><span>السعودية:</span> <b dir="ltr">${CONFIG.phoneSaudi}</b></div>`;
+          `<a href="mailto:${CONFIG.email}">${CONFIG.email}</a><div class="footer-phone"><span>اليمن:</span> <b dir="ltr">${CONFIG.phone}</b></div>`;
         $("#ftSoc").innerHTML = [
           [CONFIG.github, "github", "GitHub"],
           [CONFIG.linkedin, "linkedin", "LinkedIn"],
