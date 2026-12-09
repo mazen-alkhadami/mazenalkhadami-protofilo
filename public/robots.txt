@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mazenalkhadami-protofilo.vercel.app/sitemap.xml
