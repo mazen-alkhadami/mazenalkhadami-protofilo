@@ -114,7 +114,7 @@ export function Navbar({
         <div
           className={`mx-auto flex items-center justify-between gap-3 transition-all duration-500 ease-out ${
             scrolled
-              ? 'max-w-6xl rounded-full border border-hairline bg-surface-strong/92 px-3.5 py-2 shadow-glass-hover backdrop-blur-xl sm:px-5'
+              ? 'max-w-6xl rounded-full border border-hairline bg-surface-strong/92 px-3.5 py-2 shadow-glass-hover backdrop-blur-md sm:px-5'
               : 'max-w-7xl rounded-none border border-transparent bg-transparent px-2 py-2.5 shadow-none backdrop-blur-none'
           }`}
         >
@@ -241,7 +241,7 @@ export function Navbar({
             animate={{ opacity: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0 }}
             transition={{ duration: 0.22 }}
-            className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-canvas/95 px-5 pb-8 pt-24 backdrop-blur-2xl lg:hidden"
+            className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-canvas/95 px-5 pb-8 pt-24 backdrop-blur-md lg:hidden"
           >
             <div className="mx-auto w-full max-w-md space-y-2.5">
               {PRIMARY_NAV_ITEMS.map((item, idx) => {

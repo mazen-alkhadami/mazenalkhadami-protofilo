@@ -2,7 +2,6 @@ import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
   CheckCircle2,
-  MapPin,
   Quote,
   Sparkles,
 } from 'lucide-react';
@@ -49,10 +48,6 @@ export function AboutPage({ onNavigate, onStartProject }: AboutPageProps) {
           }`}
         >
           {lang === 'ar' ? 'مازن الخضمي' : 'Mazen Alkhadami'}
-        </span>
-        <span className="glass-card inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-coolgray sm:text-sm">
-          <MapPin className="h-3.5 w-3.5 text-[#42D6B0]" />
-          <span>{CONFIG.location[lang]}</span>
         </span>
       </div>
 

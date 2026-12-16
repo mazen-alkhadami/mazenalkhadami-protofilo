@@ -139,7 +139,7 @@ export function HeroTerminal() {
       <motion.div
         dir="ltr"
         style={reduceMotion ? undefined : { rotateX, rotateY }}
-        className="overflow-hidden rounded-3xl border border-[#1D3444]/12 bg-white/90 text-left shadow-glass-hover backdrop-blur-2xl dark:border-[#82939E]/25 dark:bg-[#1D3444]/80"
+        className="overflow-hidden rounded-3xl border border-[#1D3444]/12 bg-white/95 text-left shadow-glass-hover dark:border-[#82939E]/25 dark:bg-[#1D3444]/90"
       >
         {/* Terminal top bar */}
         <div className="flex items-center justify-between border-b border-hairline bg-[#F1F4F6]/85 px-4 py-3 dark:bg-[#101820]/75">

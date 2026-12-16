@@ -3,7 +3,6 @@ import {
   Instagram,
   Linkedin,
   Mail,
-  MapPin,
   MessageCircle,
   Phone,
 } from 'lucide-react';
@@ -44,7 +43,7 @@ export function Footer({ onNavigate }: FooterProps) {
   ];
 
   return (
-    <footer className="relative z-10 border-t border-hairline bg-surface/75 backdrop-blur-2xl">
+    <footer className="relative z-10 border-t border-hairline bg-white/95 dark:bg-[#1D3444]/90">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-14">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Column 1: BrandLogo + Bio + Availability */}
@@ -85,18 +84,13 @@ export function Footer({ onNavigate }: FooterProps) {
             </ul>
           </div>
 
-          {/* Column 3: Direct Contact Details, Location & Tactile Channel Pills */}
+          {/* Column 3: Direct Contact Details & Tactile Channel Pills */}
           <div className="space-y-3.5 md:col-span-4">
             <h3 className="text-sm font-extrabold uppercase tracking-wider text-ink">
               {t.ftContact}
             </h3>
 
             <div className="flex flex-col items-start gap-2.5">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-coolgray sm:text-sm">
-                <MapPin className="h-4 w-4 shrink-0 text-[#42D6B0]" />
-                <span>{CONFIG.location[lang]}</span>
-              </div>
-
               <a
                 href={`https://wa.me/${CONFIG.whatsapp}`}
                 target="_blank"

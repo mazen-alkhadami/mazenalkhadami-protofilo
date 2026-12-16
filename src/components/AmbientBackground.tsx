@@ -1,100 +1,28 @@
-import { motion, useReducedMotion } from 'framer-motion';
-
 export function AmbientBackground() {
-  const reduceMotion = useReducedMotion();
-
   return (
     <div
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       aria-hidden="true"
     >
-      {/* Top atmospheric Electric Mint & Deep Blue aurora wash */}
+      {/* Lightweight static radial-gradient atmosphere (zero continuous GPU blur layers) */}
       <div
-        className="absolute inset-0 opacity-85 dark:opacity-100"
+        className="absolute inset-0 opacity-90 dark:opacity-100"
         style={{
-          background:
-            'radial-gradient(ellipse 90% 55% at 50% -12%, rgba(66, 214, 176, 0.16), transparent 72%)',
+          background: [
+            'radial-gradient(ellipse 85% 50% at 50% -10%, rgba(66, 214, 176, 0.16), transparent 70%)',
+            'radial-gradient(circle 420px at 10% 18%, rgba(66, 214, 176, 0.12), transparent 72%)',
+            'radial-gradient(circle 460px at 90% 42%, rgba(29, 52, 68, 0.14), transparent 74%)',
+            'radial-gradient(ellipse 65% 40% at 35% 96%, rgba(66, 214, 176, 0.11), transparent 72%)',
+          ].join(', '),
         }}
       />
 
-      {/* Organic flowing fluid aurora wave 1 */}
-      <motion.div
-        animate={
-          reduceMotion
-            ? undefined
-            : {
-                x: [0, 56, -28, 0],
-                y: [0, -34, 24, 0],
-                scale: [1, 1.1, 0.95, 1],
-              }
-        }
-        transition={{
-          duration: 18,
-          repeat: Infinity,
-          repeatType: 'mirror',
-          ease: 'easeInOut',
-        }}
-        className="absolute -top-28 start-[-10%] h-[480px] w-[480px] rounded-full bg-[#42D6B0]/20 blur-[125px] dark:bg-[#42D6B0]/18"
-      />
-
-      {/* Organic flowing fluid aurora wave 2 */}
-      <motion.div
-        animate={
-          reduceMotion
-            ? undefined
-            : {
-                x: [0, -48, 32, 0],
-                y: [0, 38, -24, 0],
-                scale: [1, 0.94, 1.08, 1],
-              }
-        }
-        transition={{
-          duration: 22,
-          repeat: Infinity,
-          repeatType: 'mirror',
-          ease: 'easeInOut',
-        }}
-        className="absolute top-[34%] end-[-12%] h-[440px] w-[440px] rounded-full bg-[#1D3444]/12 blur-[130px] dark:bg-[#1D3444]/75"
-      />
-
-      {/* Soft lower horizon mint glow */}
-      <motion.div
-        animate={
-          reduceMotion
-            ? undefined
-            : {
-                x: [0, 34, -34, 0],
-                scale: [1, 1.08, 0.96, 1],
-              }
-        }
-        transition={{
-          duration: 20,
-          repeat: Infinity,
-          repeatType: 'mirror',
-          ease: 'easeInOut',
-        }}
-        className="absolute -bottom-32 start-[22%] h-[380px] w-[520px] rounded-full bg-[#42D6B0]/14 blur-[130px] dark:bg-[#42D6B0]/14"
-      />
-
-      {/* Floating geometric silk light ribbons (zero grid boxes) */}
-      <motion.svg
+      {/* Crisp static geometric silk light ribbons */}
+      <svg
         viewBox="0 0 1440 900"
         fill="none"
         preserveAspectRatio="none"
-        animate={
-          reduceMotion
-            ? undefined
-            : {
-                y: [0, -14, 8, 0],
-              }
-        }
-        transition={{
-          duration: 18,
-          repeat: Infinity,
-          repeatType: 'mirror',
-          ease: 'easeInOut',
-        }}
-        className="absolute inset-0 h-full w-full opacity-45 dark:opacity-45"
+        className="absolute inset-0 h-full w-full opacity-40 dark:opacity-40"
       >
         <defs>
           <linearGradient id="ribbon-a" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -124,7 +52,7 @@ export function AmbientBackground() {
           stroke="url(#ribbon-a)"
           strokeWidth="1"
         />
-      </motion.svg>
+      </svg>
     </div>
   );
 }

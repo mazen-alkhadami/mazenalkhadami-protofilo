@@ -9,7 +9,6 @@ import {
   Github,
   Instagram,
   Linkedin,
-  MapPin,
   MessageCircle,
   PenTool,
   Plus,
@@ -106,11 +105,6 @@ export function HomePage({ onNavigate, onStartProject }: HomePageProps) {
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#42D6B0]" />
               </span>
               <span>{ui.availability}</span>
-            </div>
-
-            <div className="glass-card inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium text-coolgray sm:text-[13px]">
-              <MapPin className="h-3.5 w-3.5 text-[#42D6B0]" />
-              <span>{CONFIG.location[lang]}</span>
             </div>
 
             <LiveLocalTime />
@@ -351,7 +345,7 @@ export function HomePage({ onNavigate, onStartProject }: HomePageProps) {
                     />
                     <span
                       dir="ltr"
-                      className="relative z-10 rounded-xl border border-[#F1F4F6]/25 bg-[#101820]/45 px-4 py-2 text-center font-sans-en text-sm font-extrabold text-[#F1F4F6] backdrop-blur-md"
+                      className="relative z-10 rounded-xl border border-[#F1F4F6]/25 bg-[#101820]/75 px-4 py-2 text-center font-sans-en text-sm font-extrabold text-[#F1F4F6]"
                     >
                       {project.name}
                     </span>
@@ -402,23 +396,25 @@ export function HomePage({ onNavigate, onStartProject }: HomePageProps) {
                   {/* Separated footer actions pinned to bottom */}
                   {(project.demo || project.code) && (
                     <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-hairline pt-4">
-                      {project.demo && (
+                      {project.demo && project.demo.startsWith('http') && (
                         <a
                           href={project.demo}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn-emerald-glow inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
+                          onClick={(e) => e.stopPropagation()}
+                          className="btn-emerald-glow relative z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
                         >
                           <span>{t.demo}</span>
                           <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       )}
-                      {project.code && (
+                      {project.code && project.code.startsWith('http') && (
                         <a
                           href={project.code}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn-glass-outline inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
+                          onClick={(e) => e.stopPropagation()}
+                          className="btn-glass-outline relative z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
                         >
                           <Github className="h-3.5 w-3.5" />
                           <span>{t.codeBtn}</span>
@@ -448,7 +444,7 @@ export function HomePage({ onNavigate, onStartProject }: HomePageProps) {
           ))}
         </div>
 
-        <div className="marquee-mask rounded-3xl border border-hairline bg-surface/65 py-5 backdrop-blur-xl">
+        <div className="marquee-mask rounded-3xl border border-hairline bg-white/95 py-5 dark:bg-[#1D3444]/90">
           <div className="marquee-track gap-3.5 px-4">
             {marqueeItems.map(([label, slug], idx) => (
               <div

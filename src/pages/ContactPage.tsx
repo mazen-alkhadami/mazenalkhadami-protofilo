@@ -9,7 +9,6 @@ import {
   Instagram,
   Linkedin,
   Mail,
-  MapPin,
   MessageCircle,
   Phone,
   Send,
@@ -139,7 +138,7 @@ export function ContactPage({ onStartProject }: ContactPageProps) {
       />
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        {/* Left/Start Column: Direct Channels + Location + Smart 1-Click Copy */}
+        {/* Left/Start Column: Direct Channels + Smart 1-Click Copy */}
         <div className="space-y-4 lg:col-span-5">
           <SpotlightCard glowHighlight className="p-6">
             <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -158,21 +157,6 @@ export function ContactPage({ onStartProject }: ContactPageProps) {
             </p>
 
             <div className="mt-5 space-y-3">
-              {/* Location tile */}
-              <div className="flex items-center gap-3 rounded-2xl border border-hairline bg-canvas/75 p-3.5 dark:bg-[#101820]/60">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-hairline bg-surface text-[#42D6B0]">
-                  <MapPin className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <div className="text-[11px] font-bold text-coolgray">
-                    {copy.locationLabel}
-                  </div>
-                  <div className="text-sm font-bold text-ink">
-                    {CONFIG.location[lang]}
-                  </div>
-                </div>
-              </div>
-
               {/* Email tile with 1-click Smart Copy */}
               <div className="flex items-center justify-between gap-3 rounded-2xl border border-hairline bg-canvas/75 p-3.5 dark:bg-[#101820]/60">
                 <a
@@ -390,19 +374,19 @@ export function ContactPage({ onStartProject }: ContactPageProps) {
                   <div className="flex flex-col gap-3 sm:flex-row">
                     <button
                       type="submit"
-                      className="btn-emerald-glow flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl px-6 text-sm font-bold"
+                      className="btn-emerald-glow flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold sm:flex-1"
                     >
-                      <MessageCircle className="h-4 w-4 text-[#42D6B0] dark:text-[#101820]" />
+                      <MessageCircle className="h-4 w-4 shrink-0 text-[#42D6B0] dark:text-[#101820]" />
                       <span>{ct.sendWhatsapp}</span>
-                      <Send className="h-4 w-4 text-[#42D6B0] dark:text-[#101820]" />
+                      <Send className="h-4 w-4 shrink-0 text-[#42D6B0] dark:text-[#101820]" />
                     </button>
 
                     <button
                       type="button"
                       onClick={handleSendEmail}
-                      className="btn-glass-outline flex h-12 items-center justify-center gap-2 rounded-2xl px-6 text-sm font-bold"
+                      className="btn-glass-outline flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold sm:flex-1"
                     >
-                      <Mail className="h-4 w-4 text-[#42D6B0]" />
+                      <Mail className="h-4 w-4 shrink-0 text-[#42D6B0]" />
                       <span>{ct.sendEmail}</span>
                     </button>
                   </div>

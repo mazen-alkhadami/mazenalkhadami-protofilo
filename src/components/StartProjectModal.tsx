@@ -1287,7 +1287,7 @@ export function StartProjectModal({
                         </span>
                       </div>
 
-                      <div className="flex gap-2">
+                      <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center">
                         <input
                           type="url"
                           dir="ltr"
@@ -1301,7 +1301,7 @@ export function StartProjectModal({
                             }
                           }}
                           placeholder={ui.referencesPlaceholder}
-                          className="h-11 flex-1 rounded-xl border border-[#1D3444]/15 bg-[#FFFFFF] px-4 text-sm text-[#101820] placeholder:text-[#82939E] focus:border-[#42D6B0] focus:outline-none disabled:opacity-50 dark:border-[#82939E]/30 dark:bg-[#101820] dark:text-[#F1F4F6]"
+                          className="h-11 w-full min-w-0 rounded-xl border border-[#1D3444]/15 bg-[#FFFFFF] px-4 text-sm text-[#101820] placeholder:text-[#82939E] focus:border-[#42D6B0] focus:outline-none disabled:opacity-50 dark:border-[#82939E]/30 dark:bg-[#101820] dark:text-[#F1F4F6] sm:flex-1"
                         />
                         <button
                           type="button"
@@ -1310,7 +1310,7 @@ export function StartProjectModal({
                             !referenceInput.trim() ||
                             referenceLinks.length >= MAX_REFERENCE_LINKS
                           }
-                          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-[#101820] px-4 text-xs font-bold text-[#42D6B0] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#42D6B0] dark:text-[#101820] sm:text-sm"
+                          className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#101820] px-4 text-xs font-bold text-[#42D6B0] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#42D6B0] dark:text-[#101820] sm:w-auto sm:text-sm"
                         >
                           <Plus className="h-4 w-4" />
                           <span>{ui.addLinkButton}</span>

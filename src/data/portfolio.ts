@@ -62,7 +62,6 @@ export interface PortfolioConfig {
   email: string;
   phone: string;
   whatsapp: string;
-  location: LocalizedText;
   instagram: string;
   instagramName: string;
   github: string;
@@ -195,10 +194,6 @@ export const CONFIG: PortfolioConfig = {
   email: 'Mazenalkhadami123@gmail.com',
   phone: '+967 779 628 873',
   whatsapp: '967779628873',
-  location: {
-    ar: 'اليمن - صنعاء، والسعودية - الرياض',
-    en: "Sana'a, Yemen & Riyadh, Saudi Arabia",
-  },
   instagram: 'https://www.instagram.com/l.i9iil',
   instagramName: '@l.i9iil',
   stats: [

@@ -307,7 +307,6 @@ export const PHASE3_UI_COPY: Record<
   {
     copiedToast: string;
     copyBtn: string;
-    locationLabel: string;
     contact: {
       eyebrow: string;
       slaBadge: string;
@@ -379,7 +378,6 @@ export const PHASE3_UI_COPY: Record<
   ar: {
     copiedToast: 'تم النسخ إلى الحافظة',
     copyBtn: 'نسخ',
-    locationLabel: 'الموقع',
     contact: {
       eyebrow: 'قنوات التواصل المباشر',
       slaBadge: 'متاح للمشاريع • الرد عادةً خلال أقل من 24 ساعة',
@@ -448,7 +446,7 @@ export const PHASE3_UI_COPY: Record<
       partnerEyebrow: 'شراكة تقنية وإبداعية طويلة المدى',
       partnerTitle: 'تبحث عن شريك موثوق ينفّذ رؤيتك من الصفر حتى الإطلاق؟',
       partnerSubtitle:
-        'أعمل مع الشركات ورواد الأعمال في اليمن والسعودية كذراع تقني وتصميمي يجمع بين النظرة الجمالية والانضباط الهندسي.',
+        'أعمل مع الشركات ورواد الأعمال كذراع تقني وتصميمي يجمع بين النظرة الجمالية والانضباط الهندسي.',
       partnerPoints: [
         'التزام صارم بالمواعيد والجودة',
         'تواصل مباشر وشفافية كاملة',
@@ -461,7 +459,6 @@ export const PHASE3_UI_COPY: Record<
   en: {
     copiedToast: 'Copied to clipboard',
     copyBtn: 'Copy',
-    locationLabel: 'Location',
     contact: {
       eyebrow: 'Direct Contact Channels',
       slaBadge: 'Open for projects • Typical reply under 24 hours',
@@ -530,7 +527,7 @@ export const PHASE3_UI_COPY: Record<
       partnerEyebrow: 'Long-Term Creative & Technical Partnership',
       partnerTitle: 'Looking for a Reliable Partner From Zero to Production?',
       partnerSubtitle:
-        'Working with founders and companies across Yemen and Saudi Arabia to unite luxury visual craft with resilient software engineering.',
+        'Working with founders and companies to unite luxury visual craft with resilient software engineering.',
       partnerPoints: [
         'Strict deadline & quality discipline',
         'Direct transparent communication',

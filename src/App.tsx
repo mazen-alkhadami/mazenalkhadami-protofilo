@@ -143,18 +143,10 @@ export function App() {
         <AnimatePresence mode="wait">
           <motion.div
             key={routeState.route}
-            initial={
-              reduceMotion
-                ? { opacity: 1 }
-                : { opacity: 0, y: 12, filter: 'blur(4px)' }
-            }
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={
-              reduceMotion
-                ? { opacity: 0 }
-                : { opacity: 0, y: -8, filter: 'blur(4px)' }
-            }
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
             {routeState.route === 'home' && (
               <HomePage

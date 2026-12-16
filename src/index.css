@@ -99,9 +99,7 @@
 
 @layer components {
   .glass-card {
-    background-color: var(--bg-surface);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background-color: var(--bg-surface-strong);
     border: 1px solid var(--border-hairline);
     box-shadow: var(--shadow-glass);
   }
@@ -114,9 +112,7 @@
   }
 
   .surface-card {
-    background-color: var(--bg-surface);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+    background-color: var(--bg-surface-strong);
     border: 1px solid var(--border-hairline);
     border-radius: 1.5rem;
     box-shadow: var(--shadow-glass);
@@ -166,9 +162,7 @@
   }
 
   .btn-glass-outline {
-    background-color: var(--bg-surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background-color: var(--bg-surface-strong);
     border: 1px solid var(--border-hairline);
     color: var(--text-ink);
     transition:

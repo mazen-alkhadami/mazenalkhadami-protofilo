@@ -283,7 +283,7 @@ export function ProjectsPage({
                           />
                           <span
                             dir="ltr"
-                            className="relative z-10 rounded-xl border border-[#F1F4F6]/25 bg-[#101820]/45 px-4 py-2 text-center font-sans-en text-sm font-extrabold text-[#F1F4F6] backdrop-blur-md"
+                            className="relative z-10 rounded-xl border border-[#F1F4F6]/25 bg-[#101820]/75 px-4 py-2 text-center font-sans-en text-sm font-extrabold text-[#F1F4F6]"
                           >
                             {project.name}
                           </span>
@@ -331,23 +331,25 @@ export function ProjectsPage({
                       </div>
 
                       <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-hairline pt-4">
-                        {project.demo && (
+                        {project.demo && project.demo.startsWith('http') && (
                           <a
                             href={project.demo}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="btn-emerald-glow inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold"
+                            onClick={(e) => e.stopPropagation()}
+                            className="btn-emerald-glow relative z-10 inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold"
                           >
                             <span>{t.demo}</span>
                             <ExternalLink className="h-3.5 w-3.5" />
                           </a>
                         )}
-                        {project.code && (
+                        {project.code && project.code.startsWith('http') && (
                           <a
                             href={project.code}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="btn-glass-outline inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold"
+                            onClick={(e) => e.stopPropagation()}
+                            className="btn-glass-outline relative z-10 inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold"
                           >
                             <Github className="h-3.5 w-3.5" />
                             <span>{t.codeBtn}</span>
@@ -355,8 +357,11 @@ export function ProjectsPage({
                         )}
                         <button
                           type="button"
-                          onClick={() => setSelectedProject(project)}
-                          className="btn-glass-outline ms-auto inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedProject(project);
+                          }}
+                          className="btn-glass-outline relative z-10 ms-auto inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold"
                         >
                           <Eye className="h-3.5 w-3.5 text-[#42D6B0]" />
                           <span>{t.details}</span>
@@ -406,7 +411,7 @@ export function ProjectsPage({
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-[#F1F4F6]/30 bg-[#101820]/60 px-6 py-3 text-sm font-bold text-[#F1F4F6] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#42D6B0] hover:text-[#42D6B0]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#F1F4F6]/30 bg-[#101820]/80 px-6 py-3 text-sm font-bold text-[#F1F4F6] transition-all hover:-translate-y-0.5 hover:border-[#42D6B0] hover:text-[#42D6B0]"
             >
               <MessageCircle className="h-4 w-4 text-[#42D6B0]" />
               <span>{wk.consultWhatsappBtn}</span>
@@ -440,7 +445,7 @@ export function ProjectsPage({
                 reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }
               }
               transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-              className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#42D6B0]/35 bg-surface-strong shadow-glass-hover backdrop-blur-2xl"
+              className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#42D6B0]/35 bg-surface-strong shadow-glass-hover backdrop-blur-md"
             >
               <div
                 className="relative flex h-52 items-center justify-center p-6 sm:h-60"
@@ -520,28 +525,32 @@ export function ProjectsPage({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 border-t border-hairline pt-5">
-                  {selectedProject.demo && (
-                    <a
-                      href={selectedProject.demo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-emerald-glow inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold sm:text-sm"
-                    >
-                      <span>{t.demo}</span>
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                  )}
-                  {selectedProject.code && (
-                    <a
-                      href={selectedProject.code}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-glass-outline inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold sm:text-sm"
-                    >
-                      <Github className="h-4 w-4" />
-                      <span>{t.codeBtn}</span>
-                    </a>
-                  )}
+                  {selectedProject.demo &&
+                    selectedProject.demo.startsWith('http') && (
+                      <a
+                        href={selectedProject.demo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="btn-emerald-glow inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold sm:text-sm"
+                      >
+                        <span>{t.demo}</span>
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    )}
+                  {selectedProject.code &&
+                    selectedProject.code.startsWith('http') && (
+                      <a
+                        href={selectedProject.code}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="btn-glass-outline inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold sm:text-sm"
+                      >
+                        <Github className="h-4 w-4" />
+                        <span>{t.codeBtn}</span>
+                      </a>
+                    )}
                   <button
                     type="button"
                     onClick={() => {

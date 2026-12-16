@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import { useTheme } from '../../context/ThemeContext';
 
 interface Particle {
@@ -28,6 +28,14 @@ export function HeroLuminousBackdrop() {
     const container = containerRef.current;
     if (!canvas || !container) return;
 
+    // Disable particle canvas loop completely on mobile/touch or reduced motion
+    const isMobileOrTouch =
+      window.innerWidth < 768 ||
+      window.matchMedia('(pointer: coarse)').matches;
+    if (isMobileOrTouch || reduceMotion) {
+      return;
+    }
+
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -48,41 +56,42 @@ export function HeroLuminousBackdrop() {
 
     resize();
 
-    const particleCount = 44;
-    const particles: Particle[] = Array.from({ length: particleCount }, (_, i) => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.34,
-      vy: (Math.random() - 0.5) * 0.28,
-      radius: 1.1 + Math.random() * 2.1,
-      alpha: 0.3 + Math.random() * 0.5,
-      mint: i % 3 !== 0,
-    }));
+    const particleCount = 26;
+    const particles: Particle[] = Array.from(
+      { length: particleCount },
+      (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.34,
+        vy: (Math.random() - 0.5) * 0.28,
+        radius: 1.1 + Math.random() * 2,
+        alpha: 0.3 + Math.random() * 0.5,
+        mint: i % 3 !== 0,
+      }),
+    );
 
     const drawFrame = () => {
       ctx.clearRect(0, 0, width, height);
 
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
-        if (!reduceMotion) {
-          p.x += p.vx;
-          p.y += p.vy;
+        p.x += p.vx;
+        p.y += p.vy;
 
-          if (pointerRef.current.active) {
-            const dx = pointerRef.current.x - p.x;
-            const dy = pointerRef.current.y - p.y;
-            const distSq = dx * dx + dy * dy;
-            if (distSq > 400 && distSq < 26000) {
-              p.x += dx * 0.0022;
-              p.y += dy * 0.0022;
-            }
+        if (pointerRef.current.active) {
+          const dx = pointerRef.current.x - p.x;
+          const dy = pointerRef.current.y - p.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq > 400 && distSq < 26000) {
+            p.x += dx * 0.0022;
+            p.y += dy * 0.0022;
           }
-
-          if (p.x < -10) p.x = width + 10;
-          if (p.x > width + 10) p.x = -10;
-          if (p.y < -10) p.y = height + 10;
-          if (p.y > height + 10) p.y = -10;
         }
+
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+        if (p.y < -10) p.y = height + 10;
+        if (p.y > height + 10) p.y = -10;
 
         const particleColor = p.mint
           ? `rgba(66, 214, 176, ${isDark ? p.alpha * 0.95 : p.alpha * 0.72})`
@@ -95,15 +104,13 @@ export function HeroLuminousBackdrop() {
         ctx.fillStyle = particleColor;
         ctx.fill();
 
-        // Subtle stardust links
         for (let j = i + 1; j < particles.length; j += 1) {
           const q = particles[j];
           const dx = p.x - q.x;
           const dy = p.y - q.y;
           const dist = Math.hypot(dx, dy);
           if (dist < 115) {
-            const opacity =
-              (1 - dist / 115) * (isDark ? 0.22 : 0.14);
+            const opacity = (1 - dist / 115) * (isDark ? 0.22 : 0.14);
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
@@ -116,18 +123,54 @@ export function HeroLuminousBackdrop() {
     };
 
     let rafId = 0;
-    const loop = () => {
-      drawFrame();
-      if (!reduceMotion) {
-        rafId = window.requestAnimationFrame(loop);
+    let isInView = true;
+
+    const startLoop = () => {
+      if (rafId || !isInView || document.hidden) return;
+      const tick = () => {
+        if (!isInView || document.hidden) {
+          rafId = 0;
+          return;
+        }
+        drawFrame();
+        rafId = window.requestAnimationFrame(tick);
+      };
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
       }
     };
 
-    loop();
+    startLoop();
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        isInView = entries[0]?.isIntersecting ?? true;
+        if (isInView && !document.hidden) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0 },
+    );
+    io.observe(container);
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else if (isInView) {
+        startLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     const ro = new ResizeObserver(() => {
       resize();
-      if (reduceMotion) drawFrame();
     });
     ro.observe(container);
 
@@ -154,7 +197,9 @@ export function HeroLuminousBackdrop() {
     });
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       ro.disconnect();
       window.removeEventListener('mousemove', handleWindowMouseMove);
     };
@@ -172,85 +217,21 @@ export function HeroLuminousBackdrop() {
           'linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%)',
       }}
     >
-      {/* Central hypnotic luminous focal bloom */}
-      <motion.div
-        animate={
-          reduceMotion
-            ? undefined
-            : {
-                scale: [1, 1.12, 0.97, 1],
-                opacity: isDark ? [0.55, 0.78, 0.6, 0.55] : [0.35, 0.52, 0.38, 0.35],
-              }
-        }
-        transition={{
-          duration: 12,
-          repeat: Infinity,
-          repeatType: 'mirror',
-          ease: 'easeInOut',
+      {/* Lightweight static radial-gradient luminous aura (zero animated filter blur) */}
+      <div
+        className="absolute inset-0 opacity-90 dark:opacity-100"
+        style={{
+          background: isDark
+            ? 'radial-gradient(ellipse 68% 54% at 50% 24%, rgba(66, 214, 176, 0.22), rgba(29, 52, 68, 0.45) 45%, transparent 74%)'
+            : 'radial-gradient(ellipse 68% 54% at 50% 24%, rgba(66, 214, 176, 0.24), rgba(29, 52, 68, 0.08) 46%, transparent 74%)',
         }}
-        className="absolute left-1/2 top-16 h-[340px] w-[620px] -translate-x-1/2 rounded-full bg-[#42D6B0]/28 blur-[110px] dark:bg-[#42D6B0]/28 sm:h-[420px] sm:w-[820px]"
       />
 
-      {/* Volumetric sweeping aurora band 1 */}
-      <motion.div
-        animate={
-          reduceMotion
-            ? undefined
-            : {
-                x: [-40, 60, -20],
-                y: [0, -28, 16],
-                rotate: [-8, 6, -4],
-                scale: [1, 1.08, 0.96],
-              }
-        }
-        transition={{
-          duration: 16,
-          repeat: Infinity,
-          repeatType: 'mirror',
-          ease: 'easeInOut',
-        }}
-        className="absolute left-[12%] top-28 h-[240px] w-[520px] rounded-full bg-gradient-to-r from-[#1D3444]/25 via-[#42D6B0]/35 to-transparent blur-[95px] dark:from-[#1D3444]/85 dark:via-[#42D6B0]/32"
-      />
-
-      {/* Volumetric sweeping aurora band 2 */}
-      <motion.div
-        animate={
-          reduceMotion
-            ? undefined
-            : {
-                x: [45, -55, 25],
-                y: [10, 32, -18],
-                rotate: [10, -5, 8],
-                scale: [0.96, 1.1, 1],
-              }
-        }
-        transition={{
-          duration: 18,
-          repeat: Infinity,
-          repeatType: 'mirror',
-          ease: 'easeInOut',
-        }}
-        className="absolute right-[10%] top-40 h-[260px] w-[500px] rounded-full bg-gradient-to-l from-[#42D6B0]/25 via-[#1D3444]/20 to-transparent blur-[100px] dark:from-[#42D6B0]/26 dark:via-[#1D3444]/80"
-      />
-
-      {/* Flowing SVG light ribbon arc behind Hero */}
-      <motion.svg
+      {/* Crisp static SVG light ribbon arc behind Hero */}
+      <svg
         viewBox="0 0 1200 520"
         fill="none"
         preserveAspectRatio="none"
-        animate={
-          reduceMotion
-            ? undefined
-            : {
-                y: [0, -10, 8, 0],
-              }
-        }
-        transition={{
-          duration: 14,
-          repeat: Infinity,
-          repeatType: 'mirror',
-          ease: 'easeInOut',
-        }}
         className="absolute inset-0 h-full w-full opacity-55 dark:opacity-75"
       >
         <defs>
@@ -270,10 +251,13 @@ export function HeroLuminousBackdrop() {
           stroke="url(#hero-arc-a)"
           strokeWidth="1.25"
         />
-      </motion.svg>
+      </svg>
 
-      {/* GPU-friendly interactive stardust particle canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      {/* Desktop-only interactive stardust particle canvas */}
+      <canvas
+        ref={canvasRef}
+        className="hidden h-full w-full md:block"
+      />
     </div>
   );
 }
