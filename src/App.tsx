@@ -126,7 +126,7 @@ export function App() {
     routeState.route === 'refund';
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-canvas text-ink">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-canvas text-ink">
       <CustomCursor />
       <Preloader />
       <ScrollProgress />

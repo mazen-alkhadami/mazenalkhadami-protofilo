@@ -7,13 +7,13 @@ import {
   Phone,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useTheme } from '../context/ThemeContext';
 import { HOME_UI_COPY } from '../data/homeExtras';
 import {
   CONFIG,
   PRIMARY_NAV_ITEMS,
   type PageRouteId,
 } from '../data/portfolio';
-import { BrandLogo } from './BrandLogo';
 import { LiveLocalTime } from './ui/LiveLocalTime';
 
 interface FooterProps {
@@ -28,8 +28,12 @@ const LEGAL_LINKS: readonly { id: 'privacy' | 'terms' | 'refund'; hash: string }
 
 export function Footer({ onNavigate }: FooterProps) {
   const { lang, isRtl, t } = useLanguage();
+  const { isDark } = useTheme();
   const ui = HOME_UI_COPY[lang];
   const currentYear = new Date().getFullYear();
+  const footerWordmark = isDark
+    ? '/images/brand/logo-full-dark.png'
+    : '/images/brand/logo-full-light.png';
 
   const socialIcons = [
     { href: CONFIG.github, label: 'GitHub', icon: Github },
@@ -46,9 +50,23 @@ export function Footer({ onNavigate }: FooterProps) {
     <footer className="relative z-10 border-t border-hairline bg-white/95 dark:bg-[#1D3444]/90">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-14">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          {/* Column 1: BrandLogo + Bio + Availability */}
+          {/* Column 1: Full Wordmark Logo + Bio + Availability */}
           <div className="space-y-4 md:col-span-5">
-            <BrandLogo size="md" onClick={() => onNavigate('home')} />
+            <a
+              href="#/home"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('home');
+              }}
+              aria-label={isRtl ? 'مازن الخضمي' : 'Mazen Alkhadami'}
+              className="inline-flex items-center focus-visible:rounded-lg"
+            >
+              <img
+                src={footerWordmark}
+                alt={isRtl ? 'مازن الخضمي' : 'Mazen Alkhadami'}
+                className="h-7 w-auto object-contain sm:h-8"
+              />
+            </a>
             <p className="max-w-sm text-sm leading-relaxed text-coolgray sm:text-base">
               {t.ftAbout}
             </p>

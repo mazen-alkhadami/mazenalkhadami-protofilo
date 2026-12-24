@@ -49,6 +49,19 @@ function SlideVisual({
   large?: boolean;
 }) {
   if (slide.image) {
+    if (large) {
+      return (
+        <div className="flex h-full w-full items-center justify-center p-4 sm:p-6">
+          <img
+            src={slide.image}
+            alt={slide.title[lang]}
+            loading="lazy"
+            draggable={false}
+            className="h-auto max-h-full w-auto max-w-full rounded-xl object-contain shadow-md"
+          />
+        </div>
+      );
+    }
     return (
       <img
         src={slide.image}
@@ -178,9 +191,9 @@ function CategorySliderRow({
       <div
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className="relative overflow-hidden rounded-3xl border border-hairline bg-canvas/75 shadow-glass"
+        className="relative overflow-hidden rounded-3xl border border-hairline bg-[#F1F4F6]/80 shadow-glass dark:bg-[#101820]/80"
       >
-        <div className="relative h-64 overflow-hidden sm:h-[26rem]">
+        <div className="relative h-[340px] overflow-hidden sm:h-[440px] lg:h-[520px]">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={slide.id}
@@ -423,7 +436,7 @@ export function DesignCarousel() {
                 reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }
               }
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[#42D6B0]/35 bg-[#101820] text-[#F1F4F6] shadow-glass-hover"
+              className="relative flex max-h-[95vh] w-full max-w-[95vw] flex-col overflow-hidden rounded-3xl border border-[#42D6B0]/35 bg-[#101820] text-[#F1F4F6] shadow-glass-hover lg:max-w-6xl"
             >
               {/* Top Bar */}
               <div className="flex items-center justify-between gap-3 border-b border-[#82939E]/20 px-5 py-3.5">
@@ -448,12 +461,12 @@ export function DesignCarousel() {
               </div>
 
               {/* Lightbox Stage */}
-              <div className="relative flex min-h-[300px] flex-1 items-center justify-center overflow-hidden sm:min-h-[440px]">
+              <div className="relative flex min-h-[300px] flex-1 items-center justify-center overflow-hidden p-3 sm:min-h-[440px] sm:p-5">
                 {currentLightboxSlide.image ? (
                   <img
                     src={currentLightboxSlide.image}
                     alt={currentLightboxSlide.title[lang]}
-                    className="max-h-[68vh] w-full object-contain"
+                    className="h-auto max-h-[88vh] w-auto max-w-[92vw] rounded-xl object-contain"
                   />
                 ) : (
                   <div

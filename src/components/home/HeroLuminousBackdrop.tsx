@@ -215,7 +215,7 @@ export function HeroLuminousBackdrop() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute -inset-x-6 -top-6 bottom-0 z-0 overflow-hidden sm:-inset-x-12"
+      className="pointer-events-none absolute -top-6 bottom-0 left-1/2 z-0 w-screen -translate-x-1/2 overflow-hidden"
       style={{
         maskImage:
           'linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%)',
