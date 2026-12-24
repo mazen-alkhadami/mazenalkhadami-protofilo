@@ -9,6 +9,7 @@ import { AnimatedCounter } from '../components/ui/AnimatedCounter';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TechBrandIcon } from '../components/ui/TechBrandIcon';
+import { TechDock } from '../components/ui/TechDock';
 import { useLanguage } from '../context/LanguageContext';
 import { CREATIVE_DESIGN_TECH } from '../data/homeExtras';
 import { PHASE3_UI_COPY } from '../data/phase3Data';
@@ -145,6 +146,8 @@ export function AboutPage({ onNavigate, onStartProject }: AboutPageProps) {
           title={ab.techTitle}
           subtitle={ab.techSubtitle}
         />
+
+        <TechDock className="mb-8" />
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {allCategories.map((category) => (

@@ -33,9 +33,11 @@ import { WhatsAppInquiryCard } from '../components/home/WhatsAppInquiryCard';
 import { AnimatedCounter } from '../components/ui/AnimatedCounter';
 import { LiveLocalTime } from '../components/ui/LiveLocalTime';
 import { MagneticButton } from '../components/ui/MagneticButton';
+import { ScrollVelocityMarquee } from '../components/ui/ScrollVelocityMarquee';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TechBrandIcon } from '../components/ui/TechBrandIcon';
+import { TiltCard } from '../components/ui/TiltCard';
 
 interface HomePageProps {
   onNavigate: (route: NavRouteId, focusSection?: 'design' | 'dev') => void;
@@ -208,6 +210,8 @@ export function HomePage({ onNavigate, onStartProject }: HomePageProps) {
         </div>
       </section>
 
+      <ScrollVelocityMarquee />
+
       {/* 2. UNIFIED CENTERED ABOUT + ANIMATED KPI STATS CARD */}
       <section className="py-10 sm:py-14">
         <SpotlightCard glowHighlight className="p-7 text-center sm:p-10 lg:p-12">
@@ -312,7 +316,8 @@ export function HomePage({ onNavigate, onStartProject }: HomePageProps) {
               }}
               className="h-full"
             >
-              <SpotlightCard className="group flex h-full flex-col">
+              <TiltCard>
+                <SpotlightCard className="group flex h-full flex-col">
                 {/* Mini browser-window mockup header */}
                 <div className="relative overflow-hidden border-b border-hairline bg-canvas/80">
                   <div className="flex items-center justify-between border-b border-hairline bg-surface-strong/80 px-3.5 py-2">
@@ -424,6 +429,7 @@ export function HomePage({ onNavigate, onStartProject }: HomePageProps) {
                   )}
                 </div>
               </SpotlightCard>
+              </TiltCard>
             </motion.article>
           ))}
         </div>

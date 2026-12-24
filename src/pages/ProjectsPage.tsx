@@ -14,6 +14,7 @@ import {
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TechBrandIcon } from '../components/ui/TechBrandIcon';
+import { TiltCard } from '../components/ui/TiltCard';
 import { DesignCarousel } from '../components/works/DesignCarousel';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -238,7 +239,8 @@ export function ProjectsPage({
                   }}
                   className="flex h-full flex-col"
                 >
-                  <SpotlightCard className="group flex h-full flex-col">
+                  <TiltCard>
+                    <SpotlightCard className="group flex h-full flex-col">
                     {/* Screenshot or Mini Browser Mockup Header */}
                     <button
                       type="button"
@@ -369,6 +371,7 @@ export function ProjectsPage({
                       </div>
                     </div>
                   </SpotlightCard>
+                  </TiltCard>
                 </motion.article>
               ))}
             </AnimatePresence>

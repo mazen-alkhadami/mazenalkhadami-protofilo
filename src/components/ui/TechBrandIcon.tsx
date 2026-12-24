@@ -419,6 +419,40 @@ export function TechBrandIcon({
           />
         </svg>
       );
+    case 'flutter':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M14.2 3L5.2 12l2.8 2.8L19.8 3h-5.6z"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M14.2 11.4l-4.8 4.8 4.8 4.8h5.6l-4.8-4.8 4.8-4.8h-5.6z"
+            stroke="#42D6B0"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case 'supabase':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M13.2 21.1c-.5.6-1.5.2-1.5-.6v-7.2h7.6c1 0 1.6 1.2.9 2l-7 5.8z"
+            stroke="#42D6B0"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M10.8 2.9c.5-.6 1.5-.2 1.5.6v7.2H4.7c-1 0-1.6-1.2-.9-2l7-5.8z"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
     default:
       return (
         <span className="h-2.5 w-2.5 rounded-full bg-[#42D6B0]" aria-hidden="true" />

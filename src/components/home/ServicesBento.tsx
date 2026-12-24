@@ -23,6 +23,7 @@ import {
 } from '../../data/homeExtras';
 import { SectionHeader } from '../ui/SectionHeader';
 import { SpotlightCard } from '../ui/SpotlightCard';
+import { TiltCard } from '../ui/TiltCard';
 
 interface ServicesBentoProps {
   onStartProject: (serviceId?: string) => void;
@@ -78,15 +79,16 @@ export function ServicesBento({ onStartProject }: ServicesBentoProps) {
               }}
               className={isExpanded ? 'md:col-span-12' : domain.colSpan}
             >
-              <SpotlightCard
-                layout={!reduceMotion}
-                glowHighlight={isFeatured}
-                className={`h-full p-6 ${
-                  isFeatured
-                    ? '!border-[#42D6B0]/50 !bg-[#101820] text-[#F1F4F6] shadow-emerald-glow dark:!bg-[#1D3444]'
-                    : ''
-                }`}
-              >
+              <TiltCard>
+                <SpotlightCard
+                  layout={!reduceMotion}
+                  glowHighlight={isFeatured}
+                  className={`h-full p-6 ${
+                    isFeatured
+                      ? '!border-[#42D6B0]/50 !bg-[#101820] text-[#F1F4F6] shadow-emerald-glow dark:!bg-[#1D3444]'
+                      : ''
+                  }`}
+                >
                 <div className="flex h-full min-h-[156px] flex-col justify-between gap-4">
                   {/* Top row: Icon + Featured Pill + Circular Chevron */}
                   <div className="flex items-start justify-between gap-3">
@@ -310,6 +312,7 @@ export function ServicesBento({ onStartProject }: ServicesBentoProps) {
                   </AnimatePresence>
                 </div>
               </SpotlightCard>
+              </TiltCard>
             </motion.div>
           );
         })}
