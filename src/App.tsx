@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { MessageCircle } from 'lucide-react';
 import { AmbientBackground } from './components/AmbientBackground';
@@ -12,8 +12,8 @@ import { CustomCursor } from './components/ui/CustomCursor';
 import { MagneticButton } from './components/ui/MagneticButton';
 import { Preloader } from './components/ui/Preloader';
 import type { LegalDocId } from './data/legalData';
+import { PortfolioDataProvider, usePortfolioData } from './context/PortfolioDataContext';
 import {
-  CONFIG,
   type NavLinkId,
   type PageRouteId,
 } from './data/portfolio';
@@ -22,6 +22,8 @@ import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
 import { LegalPage } from './pages/LegalPage';
 import { ProjectsPage } from './pages/ProjectsPage';
+
+const LazyAdminApp = lazy(() => import('./admin/AdminApp'));
 
 interface RouteState {
   route: PageRouteId;
@@ -125,6 +127,78 @@ export function App() {
     routeState.route === 'terms' ||
     routeState.route === 'refund';
 
+  const isAdminPath =
+    typeof window !== 'undefined' &&
+    window.location.pathname.startsWith('/admin');
+
+  if (isAdminPath) {
+    return (
+      <Suspense
+        fallback={
+          <div
+            dir="rtl"
+            className="flex min-h-screen items-center justify-center bg-[#101820] text-sm font-bold text-[#42D6B0]"
+          >
+            جاري تحميل الاستوديو...
+          </div>
+        }
+      >
+        <LazyAdminApp />
+      </Suspense>
+    );
+  }
+
+  return (
+    <PortfolioDataProvider>
+      <PublicShell
+        activeNavKey={activeNavKey}
+        routeState={routeState}
+        scrollNonce={scrollNonce}
+        modalOpen={modalOpen}
+        modalDomainId={modalDomainId}
+        commandOpen={commandOpen}
+        reduceMotion={reduceMotion}
+        isLegalRoute={isLegalRoute}
+        setCommandOpen={setCommandOpen}
+        setModalOpen={setModalOpen}
+        navigate={navigate}
+        handleStartProject={handleStartProject}
+      />
+    </PortfolioDataProvider>
+  );
+}
+
+interface PublicShellProps {
+  activeNavKey: NavLinkId;
+  routeState: RouteState;
+  scrollNonce: number;
+  modalOpen: boolean;
+  modalDomainId: string | null;
+  commandOpen: boolean;
+  reduceMotion: boolean | null;
+  isLegalRoute: boolean;
+  setCommandOpen: (v: boolean) => void;
+  setModalOpen: (v: boolean) => void;
+  navigate: (route: PageRouteId, focusSection?: 'design' | 'dev') => void;
+  handleStartProject: (serviceId?: string) => void;
+}
+
+function PublicShell({
+  activeNavKey,
+  routeState,
+  scrollNonce,
+  modalOpen,
+  modalDomainId,
+  commandOpen,
+  reduceMotion,
+  isLegalRoute,
+  setCommandOpen,
+  setModalOpen,
+  navigate,
+  handleStartProject,
+}: PublicShellProps) {
+  const { contactConfig } = usePortfolioData();
+
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip bg-canvas text-ink">
       <CustomCursor />
@@ -202,7 +276,7 @@ export function App() {
       <div className="fixed bottom-5 end-4 z-40 sm:end-6">
         <MagneticButton>
           <a
-            href={`https://wa.me/${CONFIG.whatsapp}`}
+            href={`https://wa.me/${contactConfig.whatsapp}`}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="WhatsApp"

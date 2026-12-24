@@ -10,12 +10,13 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TechBrandIcon } from '../components/ui/TechBrandIcon';
 import { TechDock } from '../components/ui/TechDock';
+import { TestimonialsSlider } from '../components/ui/TestimonialsSlider';
 import { useLanguage } from '../context/LanguageContext';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import { CREATIVE_DESIGN_TECH } from '../data/homeExtras';
 import { PHASE3_UI_COPY } from '../data/phase3Data';
 import {
   CONFIG,
-  REVIEWS,
   TECH,
   type NavRouteId,
 } from '../data/portfolio';
@@ -27,6 +28,7 @@ interface AboutPageProps {
 
 export function AboutPage({ onNavigate, onStartProject }: AboutPageProps) {
   const { lang, t } = useLanguage();
+  const { reviews: liveReviews } = usePortfolioData();
   const reduceMotion = useReducedMotion();
   const copy = PHASE3_UI_COPY[lang];
   const ab = copy.about;
@@ -185,34 +187,10 @@ export function AboutPage({ onNavigate, onStartProject }: AboutPageProps) {
       </section>
 
       {/* 6. Real Client Reviews */}
-      {REVIEWS.length > 0 && (
+      {liveReviews.length > 0 && (
         <section className="mb-16">
           <SectionHeader align="center" title={t.revT} subtitle={t.revS} />
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {REVIEWS.map((review, idx) => (
-              <SpotlightCard key={idx} className="p-6 text-center">
-                <figure className="flex h-full flex-col items-center justify-between gap-5">
-                  <div className="flex flex-col items-center space-y-3">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#42D6B0]/15 text-deep dark:text-[#42D6B0]">
-                      <Quote className="h-4 w-4" />
-                    </span>
-                    <blockquote className="text-sm font-medium leading-relaxed text-ink sm:text-base">
-                      “{review[lang]}”
-                    </blockquote>
-                  </div>
-                  <figcaption className="w-full border-t border-hairline pt-3.5">
-                    <div className="text-sm font-extrabold text-ink">
-                      {review.n[lang]}
-                    </div>
-                    <div className="text-xs text-coolgray">
-                      {review.r[lang]}
-                    </div>
-                  </figcaption>
-                </figure>
-              </SpotlightCard>
-            ))}
-          </div>
+          <TestimonialsSlider reviews={liveReviews} />
         </section>
       )}
 

@@ -49,6 +49,8 @@ export interface ReviewItem {
   r: LocalizedText;
   ar: string;
   en: string;
+  avatarUrl?: string;
+  rating?: number;
 }
 
 export type TechTuple = [name: string, slug: string];

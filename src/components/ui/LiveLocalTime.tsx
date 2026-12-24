@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Clock } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { usePortfolioData } from '../../context/PortfolioDataContext';
 
 function formatLocalTime(): string {
   try {
@@ -17,6 +18,7 @@ function formatLocalTime(): string {
 
 export function LiveLocalTime({ className = '' }: { className?: string }) {
   const { lang } = useLanguage();
+  const { isAvailable } = usePortfolioData();
   const [timeStr, setTimeStr] = useState<string>(() => formatLocalTime());
 
   useEffect(() => {
@@ -36,7 +38,13 @@ export function LiveLocalTime({ className = '' }: { className?: string }) {
         <span className="relative inline-flex h-2 w-2 rounded-full bg-[#42D6B0]" />
       </span>
       <span className="text-[#1D3444] dark:text-[#F1F4F6]/90">
-        {lang === 'ar' ? 'متاح الآن' : 'Available Now'}
+        {isAvailable
+          ? lang === 'ar'
+            ? 'متاح الآن'
+            : 'Available Now'
+          : lang === 'ar'
+            ? 'مشغول حالياً'
+            : 'Currently Busy'}
       </span>
       <span aria-hidden="true" className="text-[#82939E]/60">
         ·

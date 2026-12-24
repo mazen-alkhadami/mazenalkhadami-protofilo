@@ -18,6 +18,7 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { useToast } from '../components/ui/Toast';
 import { useLanguage } from '../context/LanguageContext';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import { BRAND_BENTO_DOMAINS } from '../data/homeExtras';
 import { PHASE3_UI_COPY } from '../data/phase3Data';
 import { CONFIG } from '../data/portfolio';
@@ -45,6 +46,7 @@ async function copyToClipboard(text: string): Promise<boolean> {
 
 export function ContactPage({ onStartProject }: ContactPageProps) {
   const { lang, isRtl, t } = useLanguage();
+  const { contactConfig } = usePortfolioData();
   const { showToast } = useToast();
   const reduceMotion = useReducedMotion();
   const copy = PHASE3_UI_COPY[lang];
@@ -75,11 +77,37 @@ export function ContactPage({ onStartProject }: ContactPageProps) {
     ].join('\n');
   };
 
+  const submitLeadCapture = (channelLabel: string) => {
+    if (!name.trim() || !contactInfo.trim()) return;
+    const selectedDomain = BRAND_BENTO_DOMAINS.find((d) => d.id === domainId);
+    const subjectLabel = selectedDomain
+      ? selectedDomain.title.ar
+      : ct.generalOption;
+
+    void fetch('/api/leads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        source: 'contact',
+        client_name: name.trim(),
+        contact_info: contactInfo.trim(),
+        project_type: subjectLabel,
+        message: message.trim(),
+        brief_json: {
+          channel: channelLabel,
+          domain: subjectLabel,
+        },
+      }),
+    }).catch(() => {});
+  };
+
   const handleSubmitWhatsApp = (e: FormEvent) => {
     e.preventDefault();
+    submitLeadCapture('whatsapp');
     const text = buildMessage();
     window.open(
-      `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`,
+      `https://wa.me/${contactConfig.whatsapp}?text=${encodeURIComponent(text)}`,
       '_blank',
       'noopener,noreferrer',
     );
@@ -88,6 +116,7 @@ export function ContactPage({ onStartProject }: ContactPageProps) {
 
   const handleSendEmail = () => {
     if (!name.trim() || !message.trim()) return;
+    submitLeadCapture('email');
     const selectedDomain = BRAND_BENTO_DOMAINS.find((d) => d.id === domainId);
     const subjectLabel = selectedDomain
       ? selectedDomain.title[lang]
@@ -95,7 +124,7 @@ export function ContactPage({ onStartProject }: ContactPageProps) {
 
     const subject = `${subjectLabel} — ${name.trim()}`;
     const body = buildMessage();
-    window.location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent(
+    window.location.href = `mailto:${contactConfig.email}?subject=${encodeURIComponent(
       subject,
     )}&body=${encodeURIComponent(body)}`;
     setSubmitted(true);
@@ -105,25 +134,25 @@ export function ContactPage({ onStartProject }: ContactPageProps) {
     {
       label: t.wa,
       value: 'WhatsApp',
-      href: `https://wa.me/${CONFIG.whatsapp}`,
+      href: `https://wa.me/${contactConfig.whatsapp}`,
       icon: MessageCircle,
     },
     {
       label: t.ig,
       value: CONFIG.instagramName,
-      href: CONFIG.instagram,
+      href: contactConfig.instagram,
       icon: Instagram,
     },
     {
       label: 'LinkedIn',
       value: 'Mazen Alkhadami',
-      href: CONFIG.linkedin,
+      href: contactConfig.linkedin,
       icon: Linkedin,
     },
     {
       label: 'GitHub',
       value: '@mazen-alkhadami',
-      href: CONFIG.github,
+      href: contactConfig.github,
       icon: Github,
     },
   ];
@@ -326,14 +355,21 @@ export function ContactPage({ onStartProject }: ContactPageProps) {
 
                     <label className="block space-y-2 text-start">
                       <span className="block text-xs font-bold text-ink sm:text-sm">
-                        {ct.contactLabel}
+                        {lang === 'ar'
+                          ? 'رقم الواتساب / الجوال (أو الإيميل)'
+                          : 'WhatsApp / Mobile (or Email)'}
                       </span>
                       <input
                         type="text"
+                        dir="ltr"
                         required
                         value={contactInfo}
                         onChange={(e) => setContactInfo(e.target.value)}
-                        placeholder={ct.contactPlaceholder}
+                        placeholder={
+                          lang === 'ar'
+                            ? '05xxxxxxxx أو +966...'
+                            : '+966 5x xxx xxxx or email'
+                        }
                         className="h-12 w-full rounded-xl border border-hairline bg-canvas/80 px-4 text-sm text-ink placeholder:text-coolgray transition-colors focus:border-[#42D6B0] focus:outline-none dark:bg-[#101820]/65"
                       />
                     </label>

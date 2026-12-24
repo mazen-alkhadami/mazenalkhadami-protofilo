@@ -17,12 +17,13 @@ import { TechBrandIcon } from '../components/ui/TechBrandIcon';
 import { TiltCard } from '../components/ui/TiltCard';
 import { DesignCarousel } from '../components/works/DesignCarousel';
 import { useLanguage } from '../context/LanguageContext';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import {
   PHASE3_UI_COPY,
   PROJECT_FILTER_CATEGORIES,
   type ProjectFilterId,
 } from '../data/phase3Data';
-import { CONFIG, type ProjectItem } from '../data/portfolio';
+import { type ProjectItem } from '../data/portfolio';
 
 interface ProjectsPageProps {
   focusSection: 'design' | 'dev';
@@ -46,6 +47,7 @@ export function ProjectsPage({
   onStartProject,
 }: ProjectsPageProps) {
   const { lang, isRtl, t } = useLanguage();
+  const { projects: liveProjects, contactConfig } = usePortfolioData();
   const reduceMotion = useReducedMotion();
   const copy = PHASE3_UI_COPY[lang];
   const wk = copy.works;
@@ -90,7 +92,7 @@ export function ProjectsPage({
     PROJECT_FILTER_CATEGORIES.find((cat) => cat.id === activeFilter) ??
     PROJECT_FILTER_CATEGORIES[0];
 
-  const filteredProjects = CONFIG.projects.filter(currentTab.matches);
+  const filteredProjects = liveProjects.filter(currentTab.matches);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 sm:pt-36">
@@ -172,7 +174,7 @@ export function ProjectsPage({
           <div className="glass-card inline-flex flex-wrap items-center justify-center gap-1 rounded-full p-1.5">
             {PROJECT_FILTER_CATEGORIES.map((tab) => {
               const isActive = activeFilter === tab.id;
-              const count = CONFIG.projects.filter(tab.matches).length;
+              const count = liveProjects.filter(tab.matches).length;
               return (
                 <button
                   key={tab.id}
@@ -409,7 +411,7 @@ export function ProjectsPage({
             </button>
 
             <a
-              href={`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(
+              href={`https://wa.me/${contactConfig.whatsapp}?text=${encodeURIComponent(
                 wk.consultTitle,
               )}`}
               target="_blank"

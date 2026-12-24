@@ -33,8 +33,8 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import {
-  DISCOUNT_RATE,
   ESTIMATOR_ADDONS,
   ESTIMATOR_BUDGET_POSTURES,
   ESTIMATOR_BUDGET_TRADEOFFS,
@@ -55,7 +55,6 @@ import {
   type EstimatorUrgency,
   type ProjectTrackId,
 } from '../data/estimatorConfig';
-import { CONFIG } from '../data/portfolio';
 import { useToast } from './ui/Toast';
 
 interface StartProjectModalProps {
@@ -149,6 +148,7 @@ export function StartProjectModal({
   onClose,
 }: StartProjectModalProps) {
   const { lang, isRtl, t } = useLanguage();
+  const { pricingItems, discountSettings, contactConfig } = usePortfolioData();
   const { showToast } = useToast();
   const reduceMotion = useReducedMotion();
   const ui = ESTIMATOR_UI_COPY[lang];
@@ -259,21 +259,95 @@ export function StartProjectModal({
   const safeStep = Math.min(step, totalSteps - 1);
   const currentStepId = activeSteps[safeStep];
 
+  const mergedServices = useMemo(() => {
+    if (pricingItems.length === 0) return ESTIMATOR_SERVICES;
+    const byKey = new Map(
+      pricingItems
+        .filter((p) => p.group_key === 'service')
+        .map((p) => [p.item_key, p]),
+    );
+    return ESTIMATOR_SERVICES.map((s) => {
+      const liveItem = byKey.get(s.id);
+      if (!liveItem) return s;
+      return {
+        ...s,
+        title: {
+          ar: liveItem.label_ar || s.title.ar,
+          en: liveItem.label_en || s.title.en,
+        },
+        minSar: liveItem.price_min,
+        maxSar: liveItem.price_max,
+        minDays: liveItem.days_min,
+        maxDays: liveItem.days_max,
+      };
+    });
+  }, [pricingItems]);
+
+  const mergedAddons = useMemo(() => {
+    if (pricingItems.length === 0) return ESTIMATOR_ADDONS;
+    const byKey = new Map(
+      pricingItems
+        .filter((p) => p.group_key === 'addon')
+        .map((p) => [p.item_key, p]),
+    );
+    return ESTIMATOR_ADDONS.map((a) => {
+      const liveItem = byKey.get(a.id);
+      if (!liveItem) return a;
+      return {
+        ...a,
+        label: {
+          ar: liveItem.label_ar || a.label.ar,
+          en: liveItem.label_en || a.label.en,
+        },
+        addSarMin: liveItem.price_min,
+        addSarMax: liveItem.price_max,
+        addDays: liveItem.days_max,
+      };
+    });
+  }, [pricingItems]);
+
+  const mergedRevisions = useMemo(() => {
+    if (pricingItems.length === 0) return ESTIMATOR_REVISIONS;
+    const byKey = new Map(
+      pricingItems
+        .filter((p) => p.group_key === 'revision')
+        .map((p) => [p.item_key, p]),
+    );
+    return ESTIMATOR_REVISIONS.map((r) => {
+      const liveItem = byKey.get(r.id);
+      if (!liveItem) return r;
+      return {
+        ...r,
+        label: {
+          ar: liveItem.label_ar || r.label.ar,
+          en: liveItem.label_en || r.label.en,
+        },
+        addSarMin: liveItem.price_min,
+        addSarMax: liveItem.price_max,
+        addDays: liveItem.days_max,
+      };
+    });
+  }, [pricingItems]);
+
+  const effectiveDiscountRate = discountSettings.enabled
+    ? discountSettings.percent / 100
+    : 0;
+
   const trackServices = useMemo(
-    () => ESTIMATOR_SERVICES.filter((s) => s.track === activeTrack),
-    [activeTrack],
+    () => mergedServices.filter((s) => s.track === activeTrack),
+    [mergedServices, activeTrack],
   );
 
   const trackAddons = useMemo(
     () =>
-      ESTIMATOR_ADDONS.filter(
+      mergedAddons.filter(
         (a) => a.track === activeTrack || a.track === 'both',
       ),
-    [activeTrack],
+    [mergedAddons, activeTrack],
   );
 
   const activeService =
-    ESTIMATOR_SERVICES.find((s) => s.id === selectedServiceId) ??
+    mergedServices.find((s) => s.id === selectedServiceId) ??
     trackServices[0];
 
   const activeScope =
@@ -284,8 +358,8 @@ export function StartProjectModal({
     ESTIMATOR_TRACKS.find((tr) => tr.id === activeTrack) ?? ESTIMATOR_TRACKS[0];
 
   const activeRevisions =
-    ESTIMATOR_REVISIONS.find((r) => r.id === revisionsId) ??
-    ESTIMATOR_REVISIONS[0];
+    mergedRevisions.find((r) => r.id === revisionsId) ??
+    mergedRevisions[0];
 
   const activeUrgency =
     ESTIMATOR_URGENCIES.find((u) => u.id === urgencyId) ??
@@ -416,7 +490,7 @@ export function StartProjectModal({
 
     const addonTotals = selectedAddons.reduce(
       (acc, id) => {
-        const found = ESTIMATOR_ADDONS.find((a) => a.id === id);
+        const found = mergedAddons.find((a) => a.id === id);
         if (!found) return acc;
         return {
           min: acc.min + found.addSarMin,
@@ -443,8 +517,8 @@ export function StartProjectModal({
           50,
       ) * 50;
 
-    const discMin = Math.round((origMin * (1 - DISCOUNT_RATE)) / 50) * 50;
-    const discMax = Math.round((origMax * (1 - DISCOUNT_RATE)) / 50) * 50;
+    const discMin = Math.round((origMin * (1 - effectiveDiscountRate)) / 50) * 50;
+    const discMax = Math.round((origMax * (1 - effectiveDiscountRate)) / 50) * 50;
 
     const scopedMinDays = activeService.minDays * activeScope.daysMultiplier;
     const scopedMaxDays = activeService.maxDays * activeScope.daysMultiplier;
@@ -468,6 +542,8 @@ export function StartProjectModal({
     activeRevisions,
     questionAnswers,
     selectedAddons,
+    mergedAddons,
+    effectiveDiscountRate,
     activeUrgency,
   ]);
 
@@ -613,8 +689,36 @@ export function StartProjectModal({
   };
 
   const handleSendWhatsapp = () => {
+    // Non-blocking lead capture to Neon CRM
+    if (clientName.trim() && clientContact.trim()) {
+      void fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          source: 'estimator',
+          client_name: clientName.trim(),
+          contact_info: clientContact.trim(),
+          project_type: `${activeTrackMeta.title.ar} — ${activeService.title.ar}`,
+          estimated_min: estimate.discMin,
+          estimated_max: estimate.discMax,
+          timeline: `${estimate.minDays}–${estimate.maxDays} يوم (${activeUrgency.label.ar})`,
+          brief_json: {
+            track: activeTrackMeta.title.ar,
+            service: activeService.title.ar,
+            scope: activeScope.label.ar,
+            urgency: activeUrgency.label.ar,
+            budget_posture: activeBudgetPosture.label.ar,
+            company: clientCompany.trim() || undefined,
+            references: referenceLinks,
+          },
+          message: formattedBrief,
+        }),
+      }).catch(() => {});
+    }
+
     window.open(
-      `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(formattedBrief)}`,
+      `https://wa.me/${contactConfig.whatsapp}?text=${encodeURIComponent(formattedBrief)}`,
       '_blank',
       'noopener,noreferrer',
     );
@@ -868,7 +972,7 @@ export function StartProjectModal({
                     <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs text-[#82939E]">
                       <span>{ui.quickWhatsappPrompt}</span>
                       <a
-                        href={`https://wa.me/${CONFIG.whatsapp}`}
+                        href={`https://wa.me/${contactConfig.whatsapp}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-bold text-[#1D3444] underline-offset-4 hover:underline dark:text-[#42D6B0]"
@@ -1652,14 +1756,22 @@ export function StartProjectModal({
 
                       <label className="block space-y-1.5 text-start">
                         <span className="block text-xs font-bold text-[#101820] dark:text-[#F1F4F6]">
-                          {ui.contactLabel} *
+                          {lang === 'ar'
+                            ? 'رقم الواتساب / الجوال'
+                            : 'WhatsApp / Mobile Number'}{' '}
+                          *
                         </span>
                         <input
-                          type="text"
+                          type="tel"
+                          dir="ltr"
                           required
                           value={clientContact}
                           onChange={(e) => setClientContact(e.target.value)}
-                          placeholder={ui.contactPlaceholder}
+                          placeholder={
+                            lang === 'ar'
+                              ? '05xxxxxxxx أو +966...'
+                              : '+966 5x xxx xxxx'
+                          }
                           className="h-11 w-full rounded-xl border border-[#1D3444]/15 bg-[#F1F4F6]/75 px-4 text-sm text-[#101820] placeholder:text-[#82939E] focus:border-[#42D6B0] focus:bg-[#FFFFFF] focus:outline-none dark:border-[#82939E]/30 dark:bg-[#1D3444]/60 dark:text-[#F1F4F6]"
                         />
                       </label>

@@ -10,8 +10,8 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { usePortfolioData } from '../../context/PortfolioDataContext';
 import {
-  DESIGN_CAROUSEL_CATEGORIES,
   PHASE3_UI_COPY,
   type DesignCarouselCategory,
   type DesignCategoryId,
@@ -295,6 +295,7 @@ function CategorySliderRow({
 
 export function DesignCarousel() {
   const { lang, isRtl } = useLanguage();
+  const { designCategories } = usePortfolioData();
   const reduceMotion = useReducedMotion();
   const wk = PHASE3_UI_COPY[lang].works;
 
@@ -303,8 +304,8 @@ export function DesignCarousel() {
 
   const visibleCategories =
     filter === 'all'
-      ? DESIGN_CAROUSEL_CATEGORIES
-      : DESIGN_CAROUSEL_CATEGORIES.filter((cat) => cat.id === filter);
+      ? designCategories
+      : designCategories.filter((cat) => cat.id === filter);
 
   const openLightbox = useCallback(
     (category: DesignCarouselCategory, index: number) => {
@@ -359,7 +360,7 @@ export function DesignCarousel() {
           {(
             [
               { id: 'all' as const, label: wk.allCategoriesLabel },
-              ...DESIGN_CAROUSEL_CATEGORIES.map((c) => ({
+              ...designCategories.map((c) => ({
                 id: c.id,
                 label: c.label[lang],
               })),

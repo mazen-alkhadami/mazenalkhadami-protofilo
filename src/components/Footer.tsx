@@ -7,8 +7,8 @@ import {
   Phone,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import { useTheme } from '../context/ThemeContext';
-import { HOME_UI_COPY } from '../data/homeExtras';
 import {
   CONFIG,
   PRIMARY_NAV_ITEMS,
@@ -29,18 +29,18 @@ const LEGAL_LINKS: readonly { id: 'privacy' | 'terms' | 'refund'; hash: string }
 export function Footer({ onNavigate }: FooterProps) {
   const { lang, isRtl, t } = useLanguage();
   const { isDark } = useTheme();
-  const ui = HOME_UI_COPY[lang];
+  const { availabilityLabel, contactConfig } = usePortfolioData();
   const currentYear = new Date().getFullYear();
   const footerWordmark = isDark
     ? '/images/brand/logo-full-dark.png'
     : '/images/brand/logo-full-light.png';
 
   const socialIcons = [
-    { href: CONFIG.github, label: 'GitHub', icon: Github },
-    { href: CONFIG.linkedin, label: 'LinkedIn', icon: Linkedin },
-    { href: CONFIG.instagram, label: 'Instagram', icon: Instagram },
+    { href: contactConfig.github, label: 'GitHub', icon: Github },
+    { href: contactConfig.linkedin, label: 'LinkedIn', icon: Linkedin },
+    { href: contactConfig.instagram, label: 'Instagram', icon: Instagram },
     {
-      href: `https://wa.me/${CONFIG.whatsapp}`,
+      href: `https://wa.me/${contactConfig.whatsapp}`,
       label: 'WhatsApp',
       icon: MessageCircle,
     },
@@ -73,7 +73,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#42D6B0]/30 bg-canvas/75 px-3.5 py-1.5 text-xs font-bold text-ink">
                 <span className="h-2 w-2 rounded-full bg-[#42D6B0]" />
-                <span>{ui.availability}</span>
+                <span>{availabilityLabel[lang]}</span>
               </span>
               <LiveLocalTime />
             </div>
@@ -110,7 +110,7 @@ export function Footer({ onNavigate }: FooterProps) {
 
             <div className="flex flex-col items-start gap-2.5">
               <a
-                href={`https://wa.me/${CONFIG.whatsapp}`}
+                href={`https://wa.me/${contactConfig.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-emerald-glow inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold sm:text-sm"
@@ -120,12 +120,12 @@ export function Footer({ onNavigate }: FooterProps) {
               </a>
 
               <a
-                href={`mailto:${CONFIG.email}`}
+                href={`mailto:${contactConfig.email}`}
                 className="btn-glass-outline inline-flex max-w-full items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold sm:text-sm"
               >
                 <Mail className="h-4 w-4 shrink-0 text-[#42D6B0]" />
                 <span dir="ltr" className="truncate">
-                  {CONFIG.email}
+                  {contactConfig.email}
                 </span>
               </a>
 
@@ -148,7 +148,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <p className="text-xs text-coolgray sm:text-sm">
               © {currentYear}{' '}
               <a
-                href={`https://wa.me/${CONFIG.whatsapp}`}
+                href={`https://wa.me/${contactConfig.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`font-bold text-deep hover:underline dark:text-[#42D6B0] ${

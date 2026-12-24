@@ -1,7 +1,8 @@
 {
+  "devCommand": "vite --port $PORT",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|@|src/|node_modules/|assets/|images/|.*\\..*).*)",
       "destination": "/index.html"
     }
   ]

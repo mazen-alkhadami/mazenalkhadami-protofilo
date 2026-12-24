@@ -12,11 +12,11 @@ import {
   MessageCircle,
   PenTool,
   Plus,
-  Quote,
   Rocket,
   Sparkles,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import {
   CREATIVE_DESIGN_TECH,
   FAQ_ITEMS,
@@ -24,7 +24,7 @@ import {
   PROCESS_STEPS,
   type ProcessIconName,
 } from '../data/homeExtras';
-import { CONFIG, REVIEWS, TECH, type NavRouteId } from '../data/portfolio';
+import { CONFIG, TECH, type NavRouteId } from '../data/portfolio';
 import { ConversionHub } from '../components/home/ConversionHub';
 import { HeroLuminousBackdrop } from '../components/home/HeroLuminousBackdrop';
 import { HeroTerminal } from '../components/home/HeroTerminal';
@@ -32,6 +32,7 @@ import { ServicesBento } from '../components/home/ServicesBento';
 import { WhatsAppInquiryCard } from '../components/home/WhatsAppInquiryCard';
 import { AnimatedCounter } from '../components/ui/AnimatedCounter';
 import { LiveLocalTime } from '../components/ui/LiveLocalTime';
+import { TestimonialsSlider } from '../components/ui/TestimonialsSlider';
 import { MagneticButton } from '../components/ui/MagneticButton';
 import { ScrollVelocityMarquee } from '../components/ui/ScrollVelocityMarquee';
 import { SectionHeader } from '../components/ui/SectionHeader';
@@ -53,6 +54,12 @@ const PROCESS_ICONS: Record<ProcessIconName, typeof Compass> = {
 
 export function HomePage({ onNavigate, onStartProject }: HomePageProps) {
   const { lang, isRtl, t } = useLanguage();
+  const {
+    availabilityLabel,
+    contactConfig,
+    projects: liveProjects,
+    reviews: liveReviews,
+  } = usePortfolioData();
   const ui = HOME_UI_COPY[lang];
   const reduceMotion = useReducedMotion();
   const [openFaqId, setOpenFaqId] = useState<string | null>(
@@ -60,17 +67,17 @@ export function HomePage({ onNavigate, onStartProject }: HomePageProps) {
   );
 
   const cleanRole = t.role.replace(/\s*\p{Extended_Pictographic}\s*/gu, '').trim();
-  const featuredProjects = CONFIG.projects.slice(0, 3);
+  const featuredProjects = liveProjects.slice(0, 3);
   const allCategories = [...TECH, CREATIVE_DESIGN_TECH];
   const allTechItems = allCategories.flatMap((category) => category.items);
   const marqueeItems = [...allTechItems, ...allTechItems];
 
   const socialPills = [
-    { href: CONFIG.github, label: 'GitHub', icon: Github },
-    { href: CONFIG.linkedin, label: 'LinkedIn', icon: Linkedin },
-    { href: CONFIG.instagram, label: 'Instagram', icon: Instagram },
+    { href: contactConfig.github, label: 'GitHub', icon: Github },
+    { href: contactConfig.linkedin, label: 'LinkedIn', icon: Linkedin },
+    { href: contactConfig.instagram, label: 'Instagram', icon: Instagram },
     {
-      href: `https://wa.me/${CONFIG.whatsapp}`,
+      href: `https://wa.me/${contactConfig.whatsapp}`,
       label: 'WhatsApp',
       icon: MessageCircle,
     },
@@ -106,7 +113,7 @@ export function HomePage({ onNavigate, onStartProject }: HomePageProps) {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#42D6B0] opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#42D6B0]" />
               </span>
-              <span>{ui.availability}</span>
+              <span>{availabilityLabel[lang] || ui.availability}</span>
             </div>
 
             <LiveLocalTime />
@@ -592,34 +599,10 @@ export function HomePage({ onNavigate, onStartProject }: HomePageProps) {
       </section>
 
       {/* 8. TESTIMONIALS (REVIEWS) */}
-      {REVIEWS.length > 0 && (
+      {liveReviews.length > 0 && (
         <section className="py-12 sm:py-16">
           <SectionHeader align="center" title={t.revT} subtitle={t.revS} />
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {REVIEWS.map((review, idx) => (
-              <SpotlightCard key={idx} className="p-6 text-center">
-                <figure className="flex h-full flex-col items-center justify-between gap-5">
-                  <div className="flex flex-col items-center space-y-3">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#42D6B0]/15 text-deep dark:text-[#42D6B0]">
-                      <Quote className="h-4 w-4" />
-                    </span>
-                    <blockquote className="text-sm leading-relaxed text-coolgray sm:text-base">
-                      {review[lang]}
-                    </blockquote>
-                  </div>
-                  <figcaption className="w-full border-t border-hairline pt-3.5">
-                    <div className="text-sm font-extrabold text-ink">
-                      {review.n[lang]}
-                    </div>
-                    <div className="text-xs text-coolgray">
-                      {review.r[lang]}
-                    </div>
-                  </figcaption>
-                </figure>
-              </SpotlightCard>
-            ))}
-          </div>
+          <TestimonialsSlider reviews={liveReviews} />
         </section>
       )}
 
