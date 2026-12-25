@@ -135,7 +135,10 @@ function CategorySliderRow({
     [slides.length],
   );
 
-  const step = (dir: 1 | -1) => goTo(index + dir, dir);
+  const step = (dir: 1 | -1) => {
+    if (slides.length === 0) return;
+    goTo(index + dir, dir);
+  };
 
   useEffect(() => {
     if (paused || slides.length < 2) return;
@@ -153,7 +156,8 @@ function CategorySliderRow({
     return () => window.clearInterval(id);
   }, [paused, slides.length]);
 
-  const slide = slides[index];
+  const slide = slides[index] ?? slides[0];
+  if (!slide) return null;
   const sign = (isRtl ? -1 : 1) * direction;
 
   return (

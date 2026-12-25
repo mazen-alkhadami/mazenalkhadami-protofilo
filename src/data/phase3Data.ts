@@ -1,10 +1,6 @@
 import type { Lang, LocalizedText, ProjectItem } from './portfolio';
 
-export type DesignCategoryId =
-  | 'social-media'
-  | 'print-designs'
-  | 'promo-gifts'
-  | 'visual-identities';
+export type DesignCategoryId = string;
 
 export interface DesignSlideItem {
   id: string;

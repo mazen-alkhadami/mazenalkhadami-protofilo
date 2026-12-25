@@ -8,6 +8,7 @@ import {
 } from 'react';
 import {
   DESIGN_CAROUSEL_CATEGORIES,
+  PROJECT_FILTER_CATEGORIES,
   type DesignCarouselCategory,
   type DesignCategoryId,
   type DesignSlideItem,
@@ -24,11 +25,13 @@ import type {
   AdminSiteSettings,
   AdminSoftwareProject,
   AdminTestimonial,
-  DesignWorkCategory,
+  CategoryDef,
 } from '../lib/adminApi';
 
 interface PublicPortfolioPayload {
   settings: AdminSiteSettings | null;
+  designCategories?: CategoryDef[] | null;
+  projectCategories?: CategoryDef[] | null;
   designWorks: AdminDesignWork[];
   projects: AdminSoftwareProject[];
   testimonials: AdminTestimonial[];
@@ -58,14 +61,36 @@ interface PortfolioDataContextValue {
   pricingItems: AdminPricingItem[];
   projects: ProjectItem[];
   designCategories: readonly DesignCarouselCategory[];
+  projectCategories: readonly CategoryDef[];
   reviews: ReviewItem[];
 }
 
-const DB_TO_CAROUSEL_CATEGORY: Record<DesignWorkCategory, DesignCategoryId> = {
+export const DEFAULT_DESIGN_CATEGORY_DEFS: readonly CategoryDef[] = [
+  { id: 'social', label_ar: 'بوستات سوشيال ميديا', label_en: 'Social Media Posts' },
+  { id: 'print', label_ar: 'تصاميم المطبوعات', label_en: 'Print Designs' },
+  { id: 'gifts', label_ar: 'الهدايا الدعائية', label_en: 'Promotional Gifts' },
+  { id: 'identity', label_ar: 'الهويات البصرية', label_en: 'Visual Identities' },
+];
+
+export const DEFAULT_PROJECT_CATEGORY_DEFS: readonly CategoryDef[] =
+  PROJECT_FILTER_CATEGORIES.filter((c) => c.id !== 'all').map((c) => ({
+    id: c.id,
+    label_ar: c.label.ar,
+    label_en: c.label.en,
+  }));
+
+const DB_TO_CAROUSEL_CATEGORY: Record<string, DesignCategoryId> = {
   social: 'social-media',
   print: 'print-designs',
   gifts: 'promo-gifts',
   identity: 'visual-identities',
+};
+
+const CAROUSEL_TO_DB_CATEGORY: Record<string, string> = {
+  'social-media': 'social',
+  'print-designs': 'print',
+  'promo-gifts': 'gifts',
+  'visual-identities': 'identity',
 };
 
 const DEFAULT_DISCOUNT_SETTINGS: DiscountSettings = {
@@ -91,6 +116,7 @@ const PortfolioDataContext = createContext<PortfolioDataContextValue>({
   pricingItems: [],
   projects: CONFIG.projects,
   designCategories: DESIGN_CAROUSEL_CATEGORIES,
+  projectCategories: DEFAULT_PROJECT_CATEGORY_DEFS,
   reviews: REVIEWS,
 });
 
@@ -145,8 +171,7 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
 
     // Software projects: use Neon as single source of truth whenever DB table has >= 1 row
     const liveProjects = live?.projects ?? [];
-    const hasDbProjects =
-      live?.hasDbProjects ?? liveProjects.length > 0;
+    const hasDbProjects = live?.hasDbProjects ?? liveProjects.length > 0;
     const mappedLiveProjects: ProjectItem[] = liveProjects.map((p, idx) => ({
       name: p.title_en || p.title_ar,
       ar: p.description_ar,
@@ -155,6 +180,7 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
       demo: p.live_url ?? undefined,
       code: p.github_url ?? undefined,
       img: p.cover_url ?? undefined,
+      category: p.category ?? '',
       status: {
         ar: p.live_url ? 'منشور — متاح للزيارة' : 'مشروع مكتمل',
         en: p.live_url ? 'Live — available to visit' : 'Completed project',
@@ -167,15 +193,22 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
       ? mappedLiveProjects
       : CONFIG.projects;
 
-    // Design works: use Neon as single source of truth whenever DB table has >= 1 row
+    // Dynamic Design Categories
+    const rawDesignCats =
+      live?.designCategories ?? s?.design_categories ?? null;
+    const activeDesignDefs: readonly CategoryDef[] =
+      Array.isArray(rawDesignCats) && rawDesignCats.length > 0
+        ? rawDesignCats
+        : DEFAULT_DESIGN_CATEGORY_DEFS;
+
+    // Design works: group by normalized DB category id
     const liveDesigns = live?.designWorks ?? [];
-    const hasDbDesignWorks =
-      live?.hasDbDesignWorks ?? liveDesigns.length > 0;
-    const groupedDesigns = new Map<DesignCategoryId, DesignSlideItem[]>();
+    const hasDbDesignWorks = live?.hasDbDesignWorks ?? liveDesigns.length > 0;
+    const groupedDesigns = new Map<string, DesignSlideItem[]>();
+
     for (const item of liveDesigns) {
-      const catId = DB_TO_CAROUSEL_CATEGORY[item.category];
-      if (!catId) continue;
-      const list = groupedDesigns.get(catId) ?? [];
+      const catKey = item.category;
+      const list = groupedDesigns.get(catKey) ?? [];
       list.push({
         id: item.id,
         title: { ar: item.title_ar, en: item.title_en },
@@ -183,15 +216,47 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
         accentColors: ['#101820', '#42D6B0'],
         image: item.image_url,
       });
-      groupedDesigns.set(catId, list);
+      groupedDesigns.set(catKey, list);
     }
 
-    const designCategories: readonly DesignCarouselCategory[] = hasDbDesignWorks
-      ? DESIGN_CAROUSEL_CATEGORIES.map((cat) => ({
-          ...cat,
-          slides: groupedDesigns.get(cat.id) ?? [],
-        }))
-      : DESIGN_CAROUSEL_CATEGORIES;
+    const staticByDbId = new Map<string, DesignCarouselCategory>();
+    for (const staticCat of DESIGN_CAROUSEL_CATEGORIES) {
+      const dbKey = CAROUSEL_TO_DB_CATEGORY[staticCat.id] ?? staticCat.id;
+      staticByDbId.set(dbKey, staticCat);
+      staticByDbId.set(staticCat.id, staticCat);
+    }
+
+    const designCategories: readonly DesignCarouselCategory[] =
+      activeDesignDefs.map((def) => {
+        const staticMatch = staticByDbId.get(def.id);
+        const carouselId =
+          DB_TO_CAROUSEL_CATEGORY[def.id] ?? def.id;
+        const dbSlides =
+          groupedDesigns.get(def.id) ?? groupedDesigns.get(carouselId) ?? [];
+
+        return {
+          id: carouselId,
+          label: { ar: def.label_ar, en: def.label_en },
+          intro: staticMatch?.intro ?? {
+            title: { ar: def.label_ar, en: def.label_en },
+            description: {
+              ar: `مختارات من أعمال ${def.label_ar} المصممة بعناية لتعزيز حضور علامتك التجارية.`,
+              en: `Selected ${def.label_en} crafted with precision to elevate your brand presence.`,
+            },
+          },
+          slides: hasDbDesignWorks
+            ? dbSlides
+            : (staticMatch?.slides ?? []),
+        };
+      });
+
+    // Dynamic Project Categories
+    const rawProjectCats =
+      live?.projectCategories ?? s?.project_categories ?? null;
+    const projectCategories: readonly CategoryDef[] =
+      Array.isArray(rawProjectCats) && rawProjectCats.length > 0
+        ? rawProjectCats
+        : DEFAULT_PROJECT_CATEGORY_DEFS;
 
     // Testimonials: use Neon as single source of truth whenever DB table has >= 1 row
     const liveTestimonials = live?.testimonials ?? [];
@@ -227,6 +292,7 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
       pricingItems: live?.pricingItems ?? [],
       projects,
       designCategories,
+      projectCategories,
       reviews,
     };
   }, [live]);

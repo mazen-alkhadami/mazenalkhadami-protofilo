@@ -1,7 +1,30 @@
 import '../_lib/env.js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { requireAdmin } from '../_lib/auth.js';
-import { getDb } from '../_lib/db.js';
+import { ensureDynamicCategorySchema, getDb } from '../_lib/db.js';
+
+interface CategoryDef {
+  id: string;
+  label_ar: string;
+  label_en: string;
+}
+
+function sanitizeCategories(raw: unknown): CategoryDef[] | null {
+  if (!Array.isArray(raw)) return null;
+  const seen = new Set<string>();
+  const out: CategoryDef[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const id = String(obj.id ?? '').trim().slice(0, 64);
+    const labelAr = String(obj.label_ar ?? '').trim().slice(0, 120);
+    const labelEn = String(obj.label_en ?? '').trim().slice(0, 120);
+    if (!id || !labelAr || !labelEn || seen.has(id)) continue;
+    seen.add(id);
+    out.push({ id, label_ar: labelAr, label_en: labelEn });
+  }
+  return out;
+}
 
 function hasOwn(obj: Record<string, unknown>, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(obj, key);
@@ -23,6 +46,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!admin) return;
 
   const sql = getDb();
+  await ensureDynamicCategorySchema(sql);
 
   if (req.method === 'GET') {
     try {
@@ -112,16 +136,33 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           )
         : Number(cur.discount_hours ?? 48);
 
+      const designCategories = hasOwn(body, 'design_categories')
+        ? sanitizeCategories(body.design_categories)
+        : ((cur.design_categories as CategoryDef[] | null) ?? null);
+
+      const projectCategories = hasOwn(body, 'project_categories')
+        ? sanitizeCategories(body.project_categories)
+        : ((cur.project_categories as CategoryDef[] | null) ?? null);
+
+      const designCatsJson = designCategories
+        ? JSON.stringify(designCategories)
+        : null;
+      const projectCatsJson = projectCategories
+        ? JSON.stringify(projectCategories)
+        : null;
+
       const updated = await sql`
         INSERT INTO site_settings (
           id, is_available, availability_label_ar, availability_label_en,
           whatsapp_number, email, github_url, linkedin_url, instagram_url,
-          discount_enabled, discount_percent, discount_hours, updated_at
+          discount_enabled, discount_percent, discount_hours,
+          design_categories, project_categories, updated_at
         )
         VALUES (
           1, ${isAvailable}, ${availabilityLabelAr}, ${availabilityLabelEn},
           ${whatsappNumber}, ${email}, ${githubUrl}, ${linkedinUrl}, ${instagramUrl},
-          ${discountEnabled}, ${discountPercent}, ${discountHours}, now()
+          ${discountEnabled}, ${discountPercent}, ${discountHours},
+          ${designCatsJson}::jsonb, ${projectCatsJson}::jsonb, now()
         )
         ON CONFLICT (id) DO UPDATE SET
           is_available = EXCLUDED.is_available,
@@ -135,6 +176,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           discount_enabled = EXCLUDED.discount_enabled,
           discount_percent = EXCLUDED.discount_percent,
           discount_hours = EXCLUDED.discount_hours,
+          design_categories = EXCLUDED.design_categories,
+          project_categories = EXCLUDED.project_categories,
           updated_at = now()
         RETURNING *
       `;

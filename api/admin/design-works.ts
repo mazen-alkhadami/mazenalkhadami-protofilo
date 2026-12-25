@@ -2,9 +2,15 @@ import '../_lib/env.js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { requireAdmin } from '../_lib/auth.js';
 import { destroyCloudinaryImage } from '../_lib/cloudinary.js';
-import { getDb } from '../_lib/db.js';
+import { ensureDynamicCategorySchema, getDb } from '../_lib/db.js';
 
-const VALID_CATEGORIES = new Set(['social', 'print', 'gifts', 'identity']);
+function isValidCategory(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.trim().length > 0 &&
+    value.trim().length <= 64
+  );
+}
 
 function parseBody(req: VercelRequest): Record<string, unknown> {
   if (typeof req.body === 'string') {
@@ -18,6 +24,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!admin) return;
 
   const sql = getDb();
+  await ensureDynamicCategorySchema(sql);
 
   if (req.method === 'GET') {
     try {
@@ -55,7 +62,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           const titleEn = String(raw.title_en ?? '').trim();
           const imageUrl = String(raw.image_url ?? '').trim();
           if (
-            !VALID_CATEGORIES.has(category) ||
+            !isValidCategory(category) ||
             !titleAr ||
             !titleEn ||
             !imageUrl
@@ -103,7 +110,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const isPublished =
         typeof body.is_published === 'boolean' ? body.is_published : true;
 
-      if (!VALID_CATEGORIES.has(category) || !titleAr || !titleEn || !imageUrl) {
+      if (!isValidCategory(category) || !titleAr || !titleEn || !imageUrl) {
         return res
           .status(400)
           .json({ error: 'يرجى تعبئة الفئة والعناوين ورفع الصورة' });
@@ -147,10 +154,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
       const cur = existing[0];
 
-      const category =
-        typeof body.category === 'string' && VALID_CATEGORIES.has(body.category)
-          ? body.category
-          : String(cur.category);
+      const category = isValidCategory(body.category)
+        ? body.category.trim()
+        : String(cur.category);
       const titleAr =
         typeof body.title_ar === 'string' && body.title_ar.trim()
           ? body.title_ar.trim()

@@ -1,6 +1,6 @@
 import '../_lib/env.js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getDb } from '../_lib/db.js';
+import { ensureDynamicCategorySchema, getDb } from '../_lib/db.js';
 
 function parseBody(req: VercelRequest): Record<string, unknown> {
   if (typeof req.body === 'string') {
@@ -11,6 +11,7 @@ function parseBody(req: VercelRequest): Record<string, unknown> {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const sql = getDb();
+  await ensureDynamicCategorySchema(sql);
 
   if (req.method === 'POST') {
     try {
@@ -104,7 +105,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       `,
       sql`
         SELECT id, slug, title_ar, title_en, description_ar, description_en,
-               tech_stack, live_url, github_url, cover_url, is_featured,
+               tech_stack, live_url, github_url, cover_url, category, is_featured,
                sort_order, created_at
         FROM software_projects
         WHERE is_published = true
@@ -132,6 +133,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     return res.status(200).json({
       settings: settingsRows[0] ?? null,
+      designCategories: settingsRows[0]?.design_categories ?? null,
+      projectCategories: settingsRows[0]?.project_categories ?? null,
       designWorks,
       projects,
       testimonials,

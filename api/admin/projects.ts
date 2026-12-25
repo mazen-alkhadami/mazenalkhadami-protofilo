@@ -2,7 +2,7 @@ import '../_lib/env.js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { requireAdmin } from '../_lib/auth.js';
 import { destroyCloudinaryImage } from '../_lib/cloudinary.js';
-import { getDb } from '../_lib/db.js';
+import { ensureDynamicCategorySchema, getDb } from '../_lib/db.js';
 
 function parseBody(req: VercelRequest): Record<string, unknown> {
   if (typeof req.body === 'string') {
@@ -26,6 +26,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!admin) return;
 
   const sql = getDb();
+  await ensureDynamicCategorySchema(sql);
 
   if (req.method === 'GET') {
     try {
@@ -98,17 +99,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             typeof raw.cover_url === 'string' && raw.cover_url.trim()
               ? raw.cover_url.trim()
               : null;
+          const category =
+            typeof raw.category === 'string' ? raw.category.trim().slice(0, 64) : '';
 
           await sql`
             INSERT INTO software_projects (
               slug, title_ar, title_en, description_ar, description_en,
               tech_stack, live_url, github_url, cover_url, cloudinary_public_id,
-              is_featured, sort_order, is_published
+              category, is_featured, sort_order, is_published
             )
             VALUES (
               ${slug}, ${titleAr}, ${titleEn}, ${descriptionAr}, ${descriptionEn},
               ${techStack}, ${liveUrl}, ${githubUrl}, ${coverUrl}, ${null},
-              ${Boolean(raw.is_featured)}, ${nextOrder}, ${raw.is_published !== false}
+              ${category}, ${Boolean(raw.is_featured)}, ${nextOrder}, ${raw.is_published !== false}
             )
           `;
           nextOrder += 1;
@@ -146,6 +149,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         body.cloudinary_public_id.trim()
           ? body.cloudinary_public_id.trim()
           : null;
+      const category =
+        typeof body.category === 'string' ? body.category.trim().slice(0, 64) : '';
       const isFeatured = Boolean(body.is_featured);
       const isPublished =
         typeof body.is_published === 'boolean' ? body.is_published : true;
@@ -173,12 +178,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         INSERT INTO software_projects (
           slug, title_ar, title_en, description_ar, description_en,
           tech_stack, live_url, github_url, cover_url, cloudinary_public_id,
-          is_featured, sort_order, is_published
+          category, is_featured, sort_order, is_published
         )
         VALUES (
           ${slug}, ${titleAr}, ${titleEn}, ${descriptionAr}, ${descriptionEn},
           ${techStack}, ${liveUrl}, ${githubUrl}, ${coverUrl}, ${publicId},
-          ${isFeatured}, ${nextOrder}, ${isPublished}
+          ${category}, ${isFeatured}, ${nextOrder}, ${isPublished}
         )
         RETURNING *
       `;
@@ -237,6 +242,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         typeof body.cloudinary_public_id === 'string'
           ? body.cloudinary_public_id.trim() || null
           : (cur.cloudinary_public_id as string | null);
+      const category =
+        typeof body.category === 'string'
+          ? body.category.trim().slice(0, 64)
+          : String(cur.category ?? '');
       const isFeatured =
         typeof body.is_featured === 'boolean'
           ? body.is_featured
@@ -258,6 +267,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           github_url = ${githubUrl},
           cover_url = ${coverUrl},
           cloudinary_public_id = ${publicId},
+          category = ${category},
           is_featured = ${isFeatured},
           is_published = ${isPublished}
         WHERE id = ${id}

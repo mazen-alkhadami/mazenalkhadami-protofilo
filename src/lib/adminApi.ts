@@ -1,3 +1,9 @@
+export interface CategoryDef {
+  id: string;
+  label_ar: string;
+  label_en: string;
+}
+
 export interface AdminSiteSettings {
   id: number;
   is_available: boolean;
@@ -11,10 +17,12 @@ export interface AdminSiteSettings {
   discount_enabled: boolean;
   discount_percent: number;
   discount_hours: number;
+  design_categories?: CategoryDef[] | null;
+  project_categories?: CategoryDef[] | null;
   updated_at?: string;
 }
 
-export type DesignWorkCategory = 'social' | 'print' | 'gifts' | 'identity';
+export type DesignWorkCategory = string;
 
 export interface AdminDesignWork {
   id: string;
@@ -40,6 +48,7 @@ export interface AdminSoftwareProject {
   github_url: string | null;
   cover_url: string | null;
   cloudinary_public_id: string | null;
+  category?: string | null;
   is_featured: boolean;
   sort_order: number;
   is_published: boolean;

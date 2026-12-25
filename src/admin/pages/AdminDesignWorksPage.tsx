@@ -22,14 +22,18 @@ import {
   Loader2,
   Pencil,
   Plus,
+  SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
+import { DEFAULT_DESIGN_CATEGORY_DEFS } from '../../context/PortfolioDataContext';
 import { DESIGN_CAROUSEL_CATEGORIES, type DesignCategoryId } from '../../data/phase3Data';
 import {
   adminApi,
   type AdminDesignWork,
+  type CategoryDef,
   type DesignWorkCategory,
 } from '../../lib/adminApi';
+import { CategoryManagerDrawer } from '../components/CategoryManagerDrawer';
 import { SlideOverDrawer } from '../components/ui/SlideOverDrawer';
 import { SmartDropzone } from '../components/ui/SmartDropzone';
 
@@ -45,28 +49,15 @@ const CAROUSEL_TO_DB_CATEGORY: Record<DesignCategoryId, DesignWorkCategory> = {
   'visual-identities': 'identity',
 };
 
-const CATEGORIES: readonly { id: 'all' | DesignWorkCategory; label: string }[] = [
-  { id: 'all', label: 'الكل' },
-  { id: 'social', label: 'سوشيال ميديا' },
-  { id: 'print', label: 'مطبوعات' },
-  { id: 'gifts', label: 'هدايا دعائية' },
-  { id: 'identity', label: 'هويات بصرية' },
-];
-
-const CATEGORY_LABEL: Record<DesignWorkCategory, string> = {
-  social: 'سوشيال ميديا',
-  print: 'مطبوعات',
-  gifts: 'هدايا دعائية',
-  identity: 'هويات بصرية',
-};
-
 function SortableDesignCard({
   item,
+  categoryLabel,
   onTogglePublish,
   onEdit,
   onDelete,
 }: {
   item: AdminDesignWork;
+  categoryLabel: string;
   onTogglePublish: (item: AdminDesignWork) => void;
   onEdit: (item: AdminDesignWork) => void;
   onDelete: (item: AdminDesignWork) => void;
@@ -115,7 +106,7 @@ function SortableDesignCard({
         </button>
 
         <span className="absolute end-2.5 top-2.5 rounded-full bg-[#101820]/85 px-2.5 py-0.5 text-[10px] font-bold text-[#42D6B0]">
-          {CATEGORY_LABEL[item.category]}
+          {categoryLabel}
         </span>
       </div>
 
@@ -189,6 +180,10 @@ export function AdminDesignWorksPage({
   onCountsChanged,
 }: AdminDesignWorksPageProps) {
   const [items, setItems] = useState<AdminDesignWork[]>([]);
+  const [categories, setCategories] = useState<CategoryDef[]>([
+    ...DEFAULT_DESIGN_CATEGORY_DEFS,
+  ]);
+  const [catManagerOpen, setCatManagerOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | DesignWorkCategory>('all');
 
@@ -210,8 +205,15 @@ export function AdminDesignWorksPage({
   const loadItems = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await adminApi.getDesignWorks();
-      setItems(res.items);
+      const [worksRes, settingsRes] = await Promise.all([
+        adminApi.getDesignWorks(),
+        adminApi.getSettings().catch(() => ({ settings: null })),
+      ]);
+      setItems(worksRes.items);
+      const savedCats = settingsRes.settings?.design_categories;
+      if (Array.isArray(savedCats) && savedCats.length > 0) {
+        setCategories(savedCats);
+      }
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'فشل تحميل أعمال التصميم');
     } finally {
@@ -224,18 +226,37 @@ export function AdminDesignWorksPage({
   }, [loadItems]);
 
   const countsByCategory = useMemo(() => {
-    const map: Record<'all' | DesignWorkCategory, number> = {
-      all: items.length,
-      social: 0,
-      print: 0,
-      gifts: 0,
-      identity: 0,
-    };
+    const map: Record<string, number> = { all: items.length };
+    for (const c of categories) {
+      map[c.id] = 0;
+    }
     for (const item of items) {
-      map[item.category] += 1;
+      map[item.category] = (map[item.category] ?? 0) + 1;
     }
     return map;
-  }, [items]);
+  }, [items, categories]);
+
+  const categoryLabelMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const c of categories) {
+      map[c.id] = c.label_ar;
+    }
+    return map;
+  }, [categories]);
+
+  const handleSaveCategories = async (nextCategories: CategoryDef[]) => {
+    try {
+      await adminApi.updateSettings({ design_categories: nextCategories });
+      setCategories(nextCategories);
+      if (filter !== 'all' && !nextCategories.some((c) => c.id === filter)) {
+        setFilter('all');
+      }
+      onNotify('تم حفظ تصنيفات التصميم بنجاح');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'فشل حفظ التصنيفات');
+      throw err;
+    }
+  };
 
   const filteredItems = useMemo(
     () =>
@@ -245,7 +266,7 @@ export function AdminDesignWorksPage({
 
   const openCreate = () => {
     setEditingItem(null);
-    setCategory(filter === 'all' ? 'social' : filter);
+    setCategory(filter === 'all' ? (categories[0]?.id ?? 'social') : filter);
     setTitleAr('');
     setTitleEn('');
     setImageUrl('');
@@ -429,6 +450,15 @@ export function AdminDesignWorksPage({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
+            onClick={() => setCatManagerOpen(true)}
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#82939E]/30 bg-[#FFFFFF] px-4 text-xs font-bold text-[#101820] transition-colors hover:border-[#42D6B0] dark:bg-[#1D3444]/60 dark:text-[#F1F4F6] sm:text-sm"
+          >
+            <SlidersHorizontal className="h-4 w-4 text-[#42D6B0]" />
+            <span>إدارة التصنيفات / الفلاتر</span>
+          </button>
+
+          <button
+            type="button"
             disabled={importing}
             onClick={() => void handleBulkImport()}
             className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#42D6B0]/35 bg-[#1D3444]/60 px-4 text-xs font-bold text-[#42D6B0] transition-colors hover:bg-[#1D3444] disabled:opacity-50 sm:text-sm"
@@ -454,7 +484,10 @@ export function AdminDesignWorksPage({
 
       {/* Category Filter Pills with Live Counts */}
       <div className="flex flex-wrap gap-2">
-        {CATEGORIES.map((cat) => {
+        {[
+          { id: 'all', label: 'الكل' },
+          ...categories.map((c) => ({ id: c.id, label: c.label_ar })),
+        ].map((cat) => {
           const active = filter === cat.id;
           return (
             <button
@@ -469,7 +502,7 @@ export function AdminDesignWorksPage({
             >
               <span>{cat.label}</span>
               <span dir="ltr" className="font-mono text-[11px] opacity-80">
-                ({countsByCategory[cat.id]})
+                ({countsByCategory[cat.id] ?? 0})
               </span>
             </button>
           );
@@ -504,6 +537,7 @@ export function AdminDesignWorksPage({
                 <SortableDesignCard
                   key={item.id}
                   item={item}
+                  categoryLabel={categoryLabelMap[item.category] ?? item.category}
                   onTogglePublish={(it) => void handleTogglePublish(it)}
                   onEdit={openEdit}
                   onDelete={handleDelete}
@@ -538,15 +572,14 @@ export function AdminDesignWorksPage({
             <span className="block text-xs font-bold">الفئة</span>
             <select
               value={category}
-              onChange={(e) =>
-                setCategory(e.target.value as DesignWorkCategory)
-              }
+              onChange={(e) => setCategory(e.target.value)}
               className={inputCls}
             >
-              <option value="social">سوشيال ميديا</option>
-              <option value="print">مطبوعات</option>
-              <option value="gifts">هدايا دعائية</option>
-              <option value="identity">هويات بصرية</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.label_ar} ({cat.label_en})
+                </option>
+              ))}
             </select>
           </label>
 
@@ -605,6 +638,17 @@ export function AdminDesignWorksPage({
           </div>
         </form>
       </SlideOverDrawer>
+
+      <CategoryManagerDrawer
+        isOpen={catManagerOpen}
+        onClose={() => setCatManagerOpen(false)}
+        title="إدارة تصنيفات التصميم"
+        subtitle="أضف تصنيفات جديدة أو عدّل أو احذف التصنيفات الحالية"
+        categories={categories}
+        allowDelete={true}
+        usageCounts={countsByCategory}
+        onSave={handleSaveCategories}
+      />
     </div>
   );
 }

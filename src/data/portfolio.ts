@@ -34,6 +34,7 @@ export interface ProjectItem {
   c1: string;
   c2: string;
   img?: string;
+  category?: string;
 }
 
 export interface ServiceItem {

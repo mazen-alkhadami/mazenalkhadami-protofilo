@@ -21,7 +21,6 @@ import { usePortfolioData } from '../context/PortfolioDataContext';
 import {
   PHASE3_UI_COPY,
   PROJECT_FILTER_CATEGORIES,
-  type ProjectFilterId,
 } from '../data/phase3Data';
 import { type ProjectItem } from '../data/portfolio';
 
@@ -47,7 +46,8 @@ export function ProjectsPage({
   onStartProject,
 }: ProjectsPageProps) {
   const { lang, isRtl, t } = useLanguage();
-  const { projects: liveProjects, contactConfig } = usePortfolioData();
+  const { projects: liveProjects, projectCategories, contactConfig } =
+    usePortfolioData();
   const reduceMotion = useReducedMotion();
   const copy = PHASE3_UI_COPY[lang];
   const wk = copy.works;
@@ -55,7 +55,7 @@ export function ProjectsPage({
   const designSectionRef = useRef<HTMLElement>(null);
   const devSectionRef = useRef<HTMLElement>(null);
 
-  const [activeFilter, setActiveFilter] = useState<ProjectFilterId>('all');
+  const [activeFilter, setActiveFilter] = useState<string>('all');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null,
   );
@@ -88,9 +88,31 @@ export function ProjectsPage({
     };
   }, [selectedProject]);
 
+  const filterTabs = [
+    {
+      id: 'all',
+      label: { ar: 'الكل', en: 'All' },
+      matches: () => true,
+    },
+    ...projectCategories.map((cat) => {
+      const staticTab = PROJECT_FILTER_CATEGORIES.find(
+        (st) => st.id === cat.id,
+      );
+      return {
+        id: cat.id,
+        label: { ar: cat.label_ar, en: cat.label_en },
+        matches: (p: ProjectItem) => {
+          if (p.category && p.category.trim().length > 0) {
+            return p.category === cat.id;
+          }
+          return staticTab ? staticTab.matches(p) : false;
+        },
+      };
+    }),
+  ];
+
   const currentTab =
-    PROJECT_FILTER_CATEGORIES.find((cat) => cat.id === activeFilter) ??
-    PROJECT_FILTER_CATEGORIES[0];
+    filterTabs.find((cat) => cat.id === activeFilter) ?? filterTabs[0];
 
   const filteredProjects = liveProjects.filter(currentTab.matches);
 
@@ -172,7 +194,7 @@ export function ProjectsPage({
         {/* Smooth Framer Motion layoutId Filter Pills */}
         <div className="mb-10 flex flex-wrap items-center justify-center gap-2">
           <div className="glass-card inline-flex flex-wrap items-center justify-center gap-1 rounded-full p-1.5">
-            {PROJECT_FILTER_CATEGORIES.map((tab) => {
+            {filterTabs.map((tab) => {
               const isActive = activeFilter === tab.id;
               const count = liveProjects.filter(tab.matches).length;
               return (

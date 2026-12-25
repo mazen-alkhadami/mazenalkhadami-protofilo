@@ -25,13 +25,20 @@ import {
   Moon,
   Pencil,
   Plus,
+  SlidersHorizontal,
   Star,
   Sun,
   Trash2,
   X,
 } from 'lucide-react';
+import { DEFAULT_PROJECT_CATEGORY_DEFS } from '../../context/PortfolioDataContext';
 import { CONFIG } from '../../data/portfolio';
-import { adminApi, type AdminSoftwareProject } from '../../lib/adminApi';
+import {
+  adminApi,
+  type AdminSoftwareProject,
+  type CategoryDef,
+} from '../../lib/adminApi';
+import { CategoryManagerDrawer } from '../components/CategoryManagerDrawer';
 import { SlideOverDrawer } from '../components/ui/SlideOverDrawer';
 import { SmartDropzone } from '../components/ui/SmartDropzone';
 
@@ -200,12 +207,18 @@ export function AdminProjectsPage({
   onCountsChanged,
 }: AdminProjectsPageProps) {
   const [items, setItems] = useState<AdminSoftwareProject[]>([]);
+  const [categories, setCategories] = useState<CategoryDef[]>([
+    ...DEFAULT_PROJECT_CATEGORY_DEFS,
+  ]);
+  const [catManagerOpen, setCatManagerOpen] = useState(false);
+  const [filterCat, setFilterCat] = useState<string>('all');
   const [loading, setLoading] = useState(true);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<AdminSoftwareProject | null>(
     null,
   );
+  const [category, setCategory] = useState('');
   const [titleAr, setTitleAr] = useState('');
   const [titleEn, setTitleEn] = useState('');
   const [descriptionAr, setDescriptionAr] = useState('');
@@ -229,8 +242,15 @@ export function AdminProjectsPage({
   const loadItems = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await adminApi.getProjects();
-      setItems(res.items);
+      const [projRes, settingsRes] = await Promise.all([
+        adminApi.getProjects(),
+        adminApi.getSettings().catch(() => ({ settings: null })),
+      ]);
+      setItems(projRes.items);
+      const savedCats = settingsRes.settings?.project_categories;
+      if (Array.isArray(savedCats) && savedCats.length > 0) {
+        setCategories(savedCats);
+      }
     } catch (err) {
       onNotify(
         err instanceof Error ? err.message : 'فشل تحميل المشاريع البرمجية',
@@ -246,6 +266,7 @@ export function AdminProjectsPage({
 
   const openCreate = () => {
     setEditingItem(null);
+    setCategory(filterCat !== 'all' ? filterCat : (categories[0]?.id ?? ''));
     setTitleAr('');
     setTitleEn('');
     setDescriptionAr('');
@@ -263,6 +284,7 @@ export function AdminProjectsPage({
 
   const openEdit = (item: AdminSoftwareProject) => {
     setEditingItem(item);
+    setCategory(item.category ?? '');
     setTitleAr(item.title_ar);
     setTitleEn(item.title_en);
     setDescriptionAr(item.description_ar);
@@ -301,6 +323,7 @@ export function AdminProjectsPage({
         github_url: githubUrl || null,
         cover_url: coverUrl || null,
         cloudinary_public_id: publicId,
+        category,
         is_featured: isFeatured,
         is_published: isPublished,
       };
@@ -447,6 +470,22 @@ export function AdminProjectsPage({
     }
   };
 
+  const handleSaveCategories = async (nextCategories: CategoryDef[]) => {
+    try {
+      await adminApi.updateSettings({ project_categories: nextCategories });
+      setCategories(nextCategories);
+      onNotify('تم حفظ فلاتر المشاريع بنجاح');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'فشل حفظ الفلاتر');
+      throw err;
+    }
+  };
+
+  const visibleItems =
+    filterCat === 'all'
+      ? items
+      : items.filter((p) => (p.category ?? '') === filterCat);
+
   const inputCls =
     'h-11 w-full rounded-xl border border-[#1D3444]/15 bg-[#F1F4F6]/80 px-3.5 text-sm text-[#101820] focus:border-[#42D6B0] focus:bg-[#FFFFFF] focus:outline-none dark:border-[#82939E]/30 dark:bg-[#1D3444]/55 dark:text-[#F1F4F6]';
 
@@ -463,6 +502,15 @@ export function AdminProjectsPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setCatManagerOpen(true)}
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#82939E]/30 bg-[#FFFFFF] px-4 text-xs font-bold text-[#101820] transition-colors hover:border-[#42D6B0] dark:bg-[#1D3444]/60 dark:text-[#F1F4F6] sm:text-sm"
+          >
+            <SlidersHorizontal className="h-4 w-4 text-[#42D6B0]" />
+            <span>إدارة فلاتر المشاريع</span>
+          </button>
+
           <button
             type="button"
             disabled={importing}
@@ -488,6 +536,30 @@ export function AdminProjectsPage({
         </div>
       </div>
 
+      {/* Project Category Filter Pills */}
+      <div className="flex flex-wrap gap-2">
+        {[
+          { id: 'all', label: 'الكل' },
+          ...categories.map((c) => ({ id: c.id, label: c.label_ar })),
+        ].map((cat) => {
+          const active = filterCat === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setFilterCat(cat.id)}
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold transition-colors ${
+                active
+                  ? 'border-[#42D6B0] bg-[#101820] text-[#42D6B0] dark:bg-[#42D6B0] dark:text-[#101820]'
+                  : 'border-[#82939E]/25 bg-[#FFFFFF] text-[#82939E] hover:border-[#42D6B0] dark:bg-[#1D3444]/55'
+              }`}
+            >
+              <span>{cat.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
       {loading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((n) => (
@@ -508,11 +580,11 @@ export function AdminProjectsPage({
           onDragEnd={(e) => void handleDragEnd(e)}
         >
           <SortableContext
-            items={items.map((i) => i.id)}
+            items={visibleItems.map((i) => i.id)}
             strategy={rectSortingStrategy}
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((item) => (
+              {visibleItems.map((item) => (
                 <SortableProjectCard
                   key={item.id}
                   item={item}
@@ -605,6 +677,22 @@ export function AdminProjectsPage({
                 onChange={(e) => setDescriptionEn(e.target.value)}
                 className="w-full rounded-xl border border-[#1D3444]/15 bg-[#F1F4F6]/80 p-3 text-sm text-[#101820] focus:border-[#42D6B0] focus:outline-none dark:border-[#82939E]/30 dark:bg-[#1D3444]/55 dark:text-[#F1F4F6]"
               />
+            </label>
+
+            <label className="block space-y-1 text-start">
+              <span className="block text-xs font-bold">تصنيف المشروع</span>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className={inputCls}
+              >
+                <option value="">بدون تصنيف محدد</option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.label_ar} ({cat.label_en})
+                  </option>
+                ))}
+              </select>
             </label>
 
             {/* Tech Stack Tags */}
@@ -812,6 +900,16 @@ export function AdminProjectsPage({
           </div>
         </div>
       </SlideOverDrawer>
+
+      <CategoryManagerDrawer
+        isOpen={catManagerOpen}
+        onClose={() => setCatManagerOpen(false)}
+        title="إدارة فلاتر المشاريع البرمجية"
+        subtitle="أضف فلاتر جديدة أو عدّل أسماء الفلاتر الحالية"
+        categories={categories}
+        allowDelete={false}
+        onSave={handleSaveCategories}
+      />
     </div>
   );
 }
