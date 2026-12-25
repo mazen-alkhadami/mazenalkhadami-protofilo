@@ -212,7 +212,30 @@ export function AdminDesignWorksPage({
       setItems(worksRes.items);
       const savedCats = settingsRes.settings?.design_categories;
       if (Array.isArray(savedCats) && savedCats.length > 0) {
-        setCategories(savedCats);
+        const defaultById = new Map(
+          DEFAULT_DESIGN_CATEGORY_DEFS.map((d) => [d.id, d]),
+        );
+        setCategories(
+          savedCats.map((cat) => {
+            const def = defaultById.get(cat.id);
+            if (!def) return cat;
+            return {
+              ...cat,
+              heading_ar:
+                cat.heading_ar !== undefined ? cat.heading_ar : def.heading_ar,
+              heading_en:
+                cat.heading_en !== undefined ? cat.heading_en : def.heading_en,
+              description_ar:
+                cat.description_ar !== undefined
+                  ? cat.description_ar
+                  : def.description_ar,
+              description_en:
+                cat.description_en !== undefined
+                  ? cat.description_en
+                  : def.description_en,
+            };
+          }),
+        );
       }
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'فشل تحميل أعمال التصميم');
@@ -643,9 +666,10 @@ export function AdminDesignWorksPage({
         isOpen={catManagerOpen}
         onClose={() => setCatManagerOpen(false)}
         title="إدارة تصنيفات التصميم"
-        subtitle="أضف تصنيفات جديدة أو عدّل أو احذف التصنيفات الحالية"
+        subtitle="عدّل اسم الفلتر وعنوان وفقرة كل سلايدر، أو أضف تصنيفات جديدة"
         categories={categories}
         allowDelete={true}
+        showIntroFields={true}
         usageCounts={countsByCategory}
         onSave={handleSaveCategories}
       />

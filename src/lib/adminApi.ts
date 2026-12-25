@@ -2,7 +2,13 @@ export interface CategoryDef {
   id: string;
   label_ar: string;
   label_en: string;
+  heading_ar?: string;
+  heading_en?: string;
+  description_ar?: string;
+  description_en?: string;
 }
+
+export type DesignCategory = CategoryDef;
 
 export interface AdminSiteSettings {
   id: number;

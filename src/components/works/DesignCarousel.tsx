@@ -176,9 +176,11 @@ function CategorySliderRow({
           <h3 className="text-xl font-black text-ink sm:text-2xl">
             {category.intro.title[lang]}
           </h3>
-          <p className="text-sm leading-relaxed text-coolgray sm:text-[0.95rem]">
-            {category.intro.description[lang]}
-          </p>
+          {category.intro.description[lang].trim().length > 0 && (
+            <p className="text-sm leading-relaxed text-coolgray sm:text-[0.95rem]">
+              {category.intro.description[lang]}
+            </p>
+          )}
         </div>
 
         <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1 text-[11px] font-semibold text-coolgray">

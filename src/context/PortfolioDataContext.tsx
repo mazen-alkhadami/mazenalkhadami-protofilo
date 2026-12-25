@@ -65,12 +65,23 @@ interface PortfolioDataContextValue {
   reviews: ReviewItem[];
 }
 
-export const DEFAULT_DESIGN_CATEGORY_DEFS: readonly CategoryDef[] = [
-  { id: 'social', label_ar: 'بوستات سوشيال ميديا', label_en: 'Social Media Posts' },
-  { id: 'print', label_ar: 'تصاميم المطبوعات', label_en: 'Print Designs' },
-  { id: 'gifts', label_ar: 'الهدايا الدعائية', label_en: 'Promotional Gifts' },
-  { id: 'identity', label_ar: 'الهويات البصرية', label_en: 'Visual Identities' },
-];
+const CAROUSEL_TO_DB_CATEGORY: Record<string, string> = {
+  'social-media': 'social',
+  'print-designs': 'print',
+  'promo-gifts': 'gifts',
+  'visual-identities': 'identity',
+};
+
+export const DEFAULT_DESIGN_CATEGORY_DEFS: readonly CategoryDef[] =
+  DESIGN_CAROUSEL_CATEGORIES.map((cat) => ({
+    id: CAROUSEL_TO_DB_CATEGORY[cat.id] ?? cat.id,
+    label_ar: cat.label.ar,
+    label_en: cat.label.en,
+    heading_ar: cat.intro.title.ar,
+    heading_en: cat.intro.title.en,
+    description_ar: cat.intro.description.ar,
+    description_en: cat.intro.description.en,
+  }));
 
 export const DEFAULT_PROJECT_CATEGORY_DEFS: readonly CategoryDef[] =
   PROJECT_FILTER_CATEGORIES.filter((c) => c.id !== 'all').map((c) => ({
@@ -84,13 +95,6 @@ const DB_TO_CAROUSEL_CATEGORY: Record<string, DesignCategoryId> = {
   print: 'print-designs',
   gifts: 'promo-gifts',
   identity: 'visual-identities',
-};
-
-const CAROUSEL_TO_DB_CATEGORY: Record<string, string> = {
-  'social-media': 'social',
-  'print-designs': 'print',
-  'promo-gifts': 'gifts',
-  'visual-identities': 'identity',
 };
 
 const DEFAULT_DISCOUNT_SETTINGS: DiscountSettings = {
@@ -234,15 +238,29 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
         const dbSlides =
           groupedDesigns.get(def.id) ?? groupedDesigns.get(carouselId) ?? [];
 
+        const headingAr =
+          def.heading_ar !== undefined
+            ? def.heading_ar || def.label_ar
+            : (staticMatch?.intro.title.ar ?? def.label_ar);
+        const headingEn =
+          def.heading_en !== undefined
+            ? def.heading_en || def.label_en
+            : (staticMatch?.intro.title.en ?? def.label_en);
+        const descriptionAr =
+          def.description_ar !== undefined
+            ? def.description_ar
+            : (staticMatch?.intro.description.ar ?? '');
+        const descriptionEn =
+          def.description_en !== undefined
+            ? def.description_en
+            : (staticMatch?.intro.description.en ?? '');
+
         return {
           id: carouselId,
           label: { ar: def.label_ar, en: def.label_en },
-          intro: staticMatch?.intro ?? {
-            title: { ar: def.label_ar, en: def.label_en },
-            description: {
-              ar: `مختارات من أعمال ${def.label_ar} المصممة بعناية لتعزيز حضور علامتك التجارية.`,
-              en: `Selected ${def.label_en} crafted with precision to elevate your brand presence.`,
-            },
+          intro: {
+            title: { ar: headingAr, en: headingEn },
+            description: { ar: descriptionAr, en: descriptionEn },
           },
           slides: hasDbDesignWorks
             ? dbSlides

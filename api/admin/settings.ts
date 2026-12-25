@@ -7,6 +7,10 @@ interface CategoryDef {
   id: string;
   label_ar: string;
   label_en: string;
+  heading_ar?: string;
+  heading_en?: string;
+  description_ar?: string;
+  description_en?: string;
 }
 
 function sanitizeCategories(raw: unknown): CategoryDef[] | null {
@@ -21,7 +25,26 @@ function sanitizeCategories(raw: unknown): CategoryDef[] | null {
     const labelEn = String(obj.label_en ?? '').trim().slice(0, 120);
     if (!id || !labelAr || !labelEn || seen.has(id)) continue;
     seen.add(id);
-    out.push({ id, label_ar: labelAr, label_en: labelEn });
+    const next: CategoryDef = { id, label_ar: labelAr, label_en: labelEn };
+    if (hasOwn(obj, 'heading_ar') && typeof obj.heading_ar === 'string') {
+      next.heading_ar = obj.heading_ar.trim().slice(0, 180);
+    }
+    if (hasOwn(obj, 'heading_en') && typeof obj.heading_en === 'string') {
+      next.heading_en = obj.heading_en.trim().slice(0, 180);
+    }
+    if (
+      hasOwn(obj, 'description_ar') &&
+      typeof obj.description_ar === 'string'
+    ) {
+      next.description_ar = obj.description_ar.trim().slice(0, 600);
+    }
+    if (
+      hasOwn(obj, 'description_en') &&
+      typeof obj.description_en === 'string'
+    ) {
+      next.description_en = obj.description_en.trim().slice(0, 600);
+    }
+    out.push(next);
   }
   return out;
 }
