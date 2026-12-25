@@ -116,7 +116,7 @@ export function HomePage({ onNavigate, onStartProject }: HomePageProps) {
               <span>{availabilityLabel[lang] || ui.availability}</span>
             </div>
 
-            <LiveLocalTime />
+            <LiveLocalTime showStatus={false} />
           </motion.div>
 
           {/* Commanding display name */}

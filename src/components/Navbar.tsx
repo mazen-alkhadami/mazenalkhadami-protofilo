@@ -112,10 +112,10 @@ export function Navbar({
         }`}
       >
         <div
-          className={`mx-auto flex items-center justify-between gap-3 transition-all duration-500 ease-out ${
+          className={`mx-auto flex items-center justify-between gap-2 transition-all duration-500 ease-out sm:gap-3 ${
             scrolled
-              ? 'max-w-6xl rounded-full border border-hairline bg-surface-strong/92 px-3.5 py-2 shadow-glass-hover backdrop-blur-md sm:px-5'
-              : 'max-w-7xl rounded-none border border-transparent bg-transparent px-2 py-2.5 shadow-none backdrop-blur-none'
+              ? 'max-w-6xl rounded-full border border-hairline bg-surface-strong/92 px-3 py-2 shadow-glass-hover backdrop-blur-md sm:px-5'
+              : 'max-w-7xl rounded-none border border-transparent bg-transparent px-1 py-2.5 shadow-none backdrop-blur-none sm:px-2'
           }`}
         >
           <BrandLogo
@@ -169,14 +169,14 @@ export function Navbar({
           </nav>
 
           {/* End controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {onOpenCommandPalette && (
               <button
                 type="button"
                 onClick={onOpenCommandPalette}
                 aria-label="Quick Command Palette (Ctrl+K)"
                 title="Ctrl+K / ⌘K"
-                className="btn-glass-outline inline-flex h-10 w-10 items-center justify-center rounded-full"
+                className="btn-glass-outline inline-flex h-9 w-9 items-center justify-center rounded-full sm:h-10 sm:w-10"
               >
                 <Search className="h-4 w-4 text-[#1D3444] dark:text-[#42D6B0]" />
               </button>
@@ -185,7 +185,7 @@ export function Navbar({
             <button
               type="button"
               onClick={toggleTheme}
-              className="btn-glass-outline inline-flex h-10 w-10 items-center justify-center rounded-full"
+              className="btn-glass-outline inline-flex h-9 w-9 items-center justify-center rounded-full sm:h-10 sm:w-10"
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {isDark ? (
@@ -198,7 +198,7 @@ export function Navbar({
             <button
               type="button"
               onClick={toggleLang}
-              className="btn-glass-outline inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold sm:text-sm"
+              className="btn-glass-outline inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-xs font-bold sm:h-10 sm:gap-1.5 sm:px-3.5 sm:text-sm"
               aria-label="Toggle language"
             >
               <Languages className="h-4 w-4 text-deep dark:text-mint" />
@@ -219,7 +219,7 @@ export function Navbar({
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
-              className="btn-glass-outline inline-flex h-10 w-10 items-center justify-center rounded-full lg:hidden"
+              className="btn-glass-outline inline-flex h-9 w-9 items-center justify-center rounded-full sm:h-10 sm:w-10 lg:hidden"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
             >

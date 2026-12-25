@@ -53,9 +53,16 @@ export function BrandLogo({
       <span
         className={`${styles.text} ${
           lang === 'ar' ? 'brand-name-ar' : ''
-        } font-extrabold tracking-tight text-ink transition-colors duration-200 group-hover:text-mint`}
+        } font-extrabold tracking-tight text-[#101820] transition-colors duration-200 group-hover:text-[#1D3444] dark:text-[#F1F4F6] dark:group-hover:text-[#42D6B0]`}
       >
-        {brandName}
+        {lang === 'ar' ? (
+          brandName
+        ) : (
+          <>
+            <span className="sm:hidden">MAZEN</span>
+            <span className="hidden sm:inline">{brandName}</span>
+          </>
+        )}
       </span>
     </a>
   );
