@@ -1,4 +1,4 @@
-import './env';
+import './env.js';
 import crypto from 'node:crypto';
 
 export async function destroyCloudinaryImage(

@@ -1,8 +1,8 @@
-import '../_lib/env';
+import '../_lib/env.js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requireAdmin } from '../_lib/auth';
-import { destroyCloudinaryImage } from '../_lib/cloudinary';
-import { getDb } from '../_lib/db';
+import { requireAdmin } from '../_lib/auth.js';
+import { destroyCloudinaryImage } from '../_lib/cloudinary.js';
+import { getDb } from '../_lib/db.js';
 
 const VALID_CATEGORIES = new Set(['social', 'print', 'gifts', 'identity']);
 

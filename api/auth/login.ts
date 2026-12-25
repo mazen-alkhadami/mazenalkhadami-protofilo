@@ -1,7 +1,7 @@
-import '../_lib/env';
+import '../_lib/env.js';
 import crypto from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { setSessionCookie, signAdminToken } from '../_lib/auth';
+import { setSessionCookie, signAdminToken } from '../_lib/auth.js';
 
 function timingSafeMatch(a: string, b: string): boolean {
   const hashA = crypto.createHash('sha256').update(a).digest();

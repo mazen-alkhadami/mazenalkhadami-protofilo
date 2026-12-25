@@ -1,8 +1,8 @@
-import '../_lib/env';
+import '../_lib/env.js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requireAdmin } from '../_lib/auth';
-import { destroyCloudinaryImage } from '../_lib/cloudinary';
-import { getDb } from '../_lib/db';
+import { requireAdmin } from '../_lib/auth.js';
+import { destroyCloudinaryImage } from '../_lib/cloudinary.js';
+import { getDb } from '../_lib/db.js';
 
 function parseBody(req: VercelRequest): Record<string, unknown> {
   if (typeof req.body === 'string') {

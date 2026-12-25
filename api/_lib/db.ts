@@ -1,4 +1,4 @@
-import './env';
+import './env.js';
 import { neon } from '@neondatabase/serverless';
 
 export function getDb() {

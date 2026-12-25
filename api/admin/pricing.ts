@@ -1,7 +1,7 @@
-import '../_lib/env';
+import '../_lib/env.js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requireAdmin } from '../_lib/auth';
-import { getDb } from '../_lib/db';
+import { requireAdmin } from '../_lib/auth.js';
+import { getDb } from '../_lib/db.js';
 
 function parseBody(req: VercelRequest): Record<string, unknown> {
   if (typeof req.body === 'string') {

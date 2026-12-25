@@ -1,4 +1,4 @@
-import './env';
+import './env.js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { SignJWT, jwtVerify } from 'jose';
 
