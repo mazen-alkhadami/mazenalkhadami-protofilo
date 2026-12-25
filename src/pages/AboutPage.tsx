@@ -11,6 +11,7 @@ import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TechBrandIcon } from '../components/ui/TechBrandIcon';
 import { TechDock } from '../components/ui/TechDock';
 import { TestimonialsSlider } from '../components/ui/TestimonialsSlider';
+import { ReviewSubmissionForm } from '../components/ui/ReviewSubmissionForm';
 import { useLanguage } from '../context/LanguageContext';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { CREATIVE_DESIGN_TECH } from '../data/homeExtras';
@@ -186,11 +187,27 @@ export function AboutPage({ onNavigate, onStartProject }: AboutPageProps) {
         </div>
       </section>
 
-      {/* 6. Real Client Reviews */}
+      {/* 6. Real Client Reviews + Inline Review Form */}
       {liveReviews.length > 0 && (
-        <section className="mb-16">
+        <section className="mb-16 space-y-8">
           <SectionHeader align="center" title={t.revT} subtitle={t.revS} />
-          <TestimonialsSlider reviews={liveReviews} />
+          <TestimonialsSlider reviews={liveReviews} showReviewButton={false} />
+
+          <SpotlightCard className="mx-auto max-w-3xl p-6 sm:p-8">
+            <div className="mb-5 text-start">
+              <h3 className="text-lg font-black text-ink sm:text-xl">
+                {lang === 'ar'
+                  ? 'هل عملنا معاً؟ شاركنا رأيك'
+                  : 'Worked together? Leave a review'}
+              </h3>
+              <p className="mt-1 text-xs text-coolgray sm:text-sm">
+                {lang === 'ar'
+                  ? 'تقييمك يساعد الآخرين على معرفة جودة العمل وسيظهر بعد المراجعة.'
+                  : 'Your feedback helps others and will appear once approved.'}
+              </p>
+            </div>
+            <ReviewSubmissionForm compact />
+          </SpotlightCard>
         </section>
       )}
 

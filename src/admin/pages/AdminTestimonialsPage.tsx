@@ -15,9 +15,10 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
+  Check,
+  Clock,
   Download,
   Eye,
-  EyeOff,
   GripVertical,
   Loader2,
   Moon,
@@ -96,6 +97,13 @@ function SortableTestimonialCard({
           </div>
         </div>
 
+        {!item.is_published && (
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#42D6B0]/40 bg-[#42D6B0]/12 px-2.5 py-0.5 text-[11px] font-bold text-[#1D3444] dark:text-[#42D6B0]">
+            <Clock className="h-3 w-3" />
+            <span>بانتظار الاعتماد</span>
+          </div>
+        )}
+
         <p className="line-clamp-3 text-xs leading-relaxed text-[#1D3444] dark:text-[#F1F4F6]/85 sm:text-sm">
           “{item.quote_ar}”
         </p>
@@ -124,26 +132,33 @@ function SortableTestimonialCard({
       </div>
 
       <div className="flex items-center justify-between gap-2 border-t border-[#82939E]/15 pt-3">
-        <button
-          type="button"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            onTogglePublish(item);
-          }}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
-            item.is_published
-              ? 'bg-[#42D6B0]/15 text-[#1D3444] dark:text-[#42D6B0]'
-              : 'bg-[#82939E]/15 text-[#82939E]'
-          }`}
-        >
-          {item.is_published ? (
+        {!item.is_published ? (
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onTogglePublish(item);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#42D6B0] px-3 py-1.5 text-[11px] font-black text-[#101820] transition hover:brightness-105"
+          >
+            <Check className="h-3.5 w-3.5" />
+            <span>اعتماد ونشر</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onTogglePublish(item);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#42D6B0]/15 px-2.5 py-1 text-[11px] font-bold text-[#1D3444] dark:text-[#42D6B0]"
+          >
             <Eye className="h-3.5 w-3.5" />
-          ) : (
-            <EyeOff className="h-3.5 w-3.5" />
-          )}
-          <span>{item.is_published ? 'منشور' : 'مخفي'}</span>
-        </button>
+            <span>منشور</span>
+          </button>
+        )}
 
         <div className="flex items-center gap-1.5">
           <button
@@ -182,6 +197,7 @@ export function AdminTestimonialsPage({
 }: AdminTestimonialsPageProps) {
   const [items, setItems] = useState<AdminTestimonial[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'published'>('all');
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<AdminTestimonial | null>(null);
@@ -302,7 +318,8 @@ export function AdminTestimonialsPage({
     );
     try {
       await adminApi.toggleTestimonialPublish(item.id, nextVal);
-      onNotify(nextVal ? 'تم نشر التقييم' : 'تم إخفاء التقييم');
+      onCountsChanged();
+      onNotify(nextVal ? 'تم اعتماد ونشر التقييم بنجاح' : 'تم إخفاء التقييم');
     } catch {
       setItems((prev) =>
         prev.map((i) =>
@@ -431,6 +448,59 @@ export function AdminTestimonialsPage({
         </div>
       </div>
 
+      {/* Filter Pills */}
+      {(() => {
+        const pendingCount = items.filter((i) => !i.is_published).length;
+        const publishedCount = items.filter((i) => i.is_published).length;
+        const pills: Array<{
+          id: 'all' | 'pending' | 'published';
+          label: string;
+          count: number;
+          highlight?: boolean;
+        }> = [
+          { id: 'all', label: 'الكل', count: items.length },
+          {
+            id: 'pending',
+            label: 'بانتظار الاعتماد',
+            count: pendingCount,
+            highlight: pendingCount > 0,
+          },
+          { id: 'published', label: 'منشور', count: publishedCount },
+        ];
+
+        return (
+          <div className="flex flex-wrap gap-2">
+            {pills.map((p) => {
+              const active = statusFilter === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setStatusFilter(p.id)}
+                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold transition-colors ${
+                    active
+                      ? 'border-[#42D6B0] bg-[#101820] text-[#42D6B0] dark:bg-[#42D6B0] dark:text-[#101820]'
+                      : 'border-[#82939E]/25 bg-[#FFFFFF] text-[#82939E] hover:border-[#42D6B0] dark:bg-[#1D3444]/55'
+                  }`}
+                >
+                  <span>{p.label}</span>
+                  <span
+                    dir="ltr"
+                    className={`rounded-full px-1.5 py-0.2 font-mono text-[11px] ${
+                      p.highlight && !active
+                        ? 'bg-[#42D6B0]/20 text-[#42D6B0]'
+                        : 'opacity-80'
+                    }`}
+                  >
+                    {p.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        );
+      })()}
+
       {loading ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {[0, 1, 2].map((n) => (
@@ -451,11 +521,27 @@ export function AdminTestimonialsPage({
           onDragEnd={(e) => void handleDragEnd(e)}
         >
           <SortableContext
-            items={items.map((i) => i.id)}
+            items={items
+              .filter((i) =>
+                statusFilter === 'pending'
+                  ? !i.is_published
+                  : statusFilter === 'published'
+                    ? i.is_published
+                    : true,
+              )
+              .map((i) => i.id)}
             strategy={rectSortingStrategy}
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {items.map((item) => (
+              {items
+                .filter((i) =>
+                  statusFilter === 'pending'
+                    ? !i.is_published
+                    : statusFilter === 'published'
+                      ? i.is_published
+                      : true,
+                )
+                .map((item) => (
                 <SortableTestimonialCard
                   key={item.id}
                   item={item}

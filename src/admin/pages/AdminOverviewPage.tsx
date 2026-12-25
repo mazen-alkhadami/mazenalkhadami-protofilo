@@ -92,6 +92,31 @@ export function AdminOverviewPage({
         </div>
       )}
 
+      {(data?.counts.pending_testimonials ?? 0) > 0 && (
+        <button
+          type="button"
+          onClick={() => onNavigateTab('testimonials')}
+          className="flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#42D6B0]/45 bg-[#42D6B0]/12 px-5 py-3.5 text-start transition hover:bg-[#42D6B0]/18"
+        >
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#101820] text-[#42D6B0]">
+              <Quote className="h-4 w-4" />
+            </span>
+            <div>
+              <div className="text-sm font-black text-[#101820] dark:text-[#F1F4F6]">
+                توجد {data?.counts.pending_testimonials} تقييمات بانتظار الاعتماد
+              </div>
+              <div className="text-xs text-[#82939E]">
+                اضغط هنا لمراجعتها ونشرها على الموقع
+              </div>
+            </div>
+          </div>
+          <span className="rounded-full bg-[#42D6B0] px-3.5 py-1 text-xs font-black text-[#101820]">
+            مراجعة الآن
+          </span>
+        </button>
+      )}
+
       {/* Bento KPI Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpis.map((kpi) => {

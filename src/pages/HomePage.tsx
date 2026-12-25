@@ -602,7 +602,7 @@ export function HomePage({ onNavigate, onStartProject }: HomePageProps) {
       {liveReviews.length > 0 && (
         <section className="py-12 sm:py-16">
           <SectionHeader align="center" title={t.revT} subtitle={t.revS} />
-          <TestimonialsSlider reviews={liveReviews} />
+          <TestimonialsSlider reviews={liveReviews} showReviewButton />
         </section>
       )}
 

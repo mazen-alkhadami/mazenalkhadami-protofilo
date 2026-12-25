@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Quote, Star } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, MessageSquarePlus, Quote, Star, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { ReviewItem } from '../../data/portfolio';
+import { ReviewSubmissionForm } from './ReviewSubmissionForm';
 import { SpotlightCard } from './SpotlightCard';
 
 interface TestimonialsSliderProps {
   reviews: ReviewItem[];
   autoPlayMs?: number;
+  showReviewButton?: boolean;
 }
 
 export function TestimonialsSlider({
   reviews,
   autoPlayMs = 4500,
+  showReviewButton = false,
 }: TestimonialsSliderProps) {
   const { lang, isRtl } = useLanguage();
   const reduceMotion = useReducedMotion();
@@ -20,6 +23,16 @@ export function TestimonialsSlider({
   const [visibleCount, setVisibleCount] = useState(3);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modalOpen]);
 
   // Responsive cards-per-view (1 mobile, 2 tablet, 3 desktop)
   useEffect(() => {
@@ -70,6 +83,18 @@ export function TestimonialsSlider({
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
+      {showReviewButton && (
+        <div className="mb-4 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="btn-glass-outline inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-colors hover:border-[#42D6B0]/60 sm:text-sm"
+          >
+            <MessageSquarePlus className="h-4 w-4 text-[#42D6B0]" />
+            <span>{lang === 'ar' ? 'أضف رأيك' : 'Leave a Review'}</span>
+          </button>
+        </div>
+      )}
       {/* Viewport */}
       <div className="overflow-hidden py-2">
         <motion.div
@@ -210,6 +235,50 @@ export function TestimonialsSlider({
           </button>
         </div>
       )}
+
+      {/* Visitor Review Modal */}
+      <AnimatePresence>
+        {modalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setModalOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#101820]/70 p-4 backdrop-blur-md"
+          >
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg rounded-3xl border border-[#42D6B0]/30 bg-surface p-6 shadow-2xl dark:bg-[#1D3444]"
+            >
+              <div className="mb-4 flex items-center justify-between gap-3 border-b border-hairline pb-3">
+                <div>
+                  <h3 className="text-lg font-black text-ink">
+                    {lang === 'ar' ? 'شاركنا رأيك' : 'Share Your Review'}
+                  </h3>
+                  <p className="text-xs text-coolgray">
+                    {lang === 'ar'
+                      ? 'سيظهر تعليقك في الموقع بعد المراجعة والاعتماد'
+                      : 'Your review will be published after a quick review'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  aria-label="Close"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline text-coolgray transition hover:border-[#42D6B0] hover:text-ink"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <ReviewSubmissionForm />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

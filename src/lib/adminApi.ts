@@ -104,6 +104,7 @@ export interface AdminOverviewData {
     design_works: number;
     software_projects: number;
     testimonials: number;
+    pending_testimonials?: number;
     new_leads: number;
   };
   settings: AdminSiteSettings | null;
