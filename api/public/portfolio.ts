@@ -10,7 +10,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   res.setHeader(
     'Cache-Control',
-    's-maxage=30, stale-while-revalidate=120',
+    's-maxage=5, stale-while-revalidate=30',
   );
 
   try {

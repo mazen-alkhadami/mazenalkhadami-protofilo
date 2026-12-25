@@ -45,7 +45,19 @@ export function AdminSettingsPage({
     setError(null);
     setSaving(true);
     try {
-      const res = await adminApi.updateSettings(form);
+      const payload: Partial<AdminSiteSettings> = {
+        ...form,
+        discount_percent: Math.max(
+          0,
+          Math.min(90, Math.round(Number(form.discount_percent) || 0)),
+        ),
+        discount_hours: Math.max(
+          1,
+          Math.min(720, Math.round(Number(form.discount_hours) || 48)),
+        ),
+      };
+      const res = await adminApi.updateSettings(payload);
+      setForm(res.settings);
       onSaved(res.settings);
       onNotify('تم حفظ الإعدادات في قاعدة البيانات بنجاح');
     } catch (err) {
@@ -237,12 +249,14 @@ export function AdminSettingsPage({
                 max={90}
                 dir="ltr"
                 value={form.discount_percent}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const raw = e.target.value;
                   setForm((prev) => ({
                     ...prev,
-                    discount_percent: Number(e.target.value) || 0,
-                  }))
-                }
+                    discount_percent:
+                      raw === '' ? 0 : Math.max(0, Math.min(90, Number(raw))),
+                  }));
+                }}
                 className={inputCls}
               />
             </label>
@@ -257,12 +271,14 @@ export function AdminSettingsPage({
                 max={720}
                 dir="ltr"
                 value={form.discount_hours}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const raw = e.target.value;
                   setForm((prev) => ({
                     ...prev,
-                    discount_hours: Number(e.target.value) || 48,
-                  }))
-                }
+                    discount_hours:
+                      raw === '' ? 1 : Math.max(1, Math.min(720, Number(raw))),
+                  }));
+                }}
                 className={inputCls}
               />
             </label>

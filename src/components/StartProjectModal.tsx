@@ -44,7 +44,6 @@ import {
   ESTIMATOR_TRACKS,
   ESTIMATOR_UI_COPY,
   ESTIMATOR_URGENCIES,
-  OFFER_DURATION_MS,
   OFFER_STORAGE_KEY,
   getStepsForTrack,
   mapLegacyDomainToTrackItem,
@@ -86,21 +85,33 @@ const DEFAULT_STYLE_VALUES: Record<string, number> = {
 };
 
 const MAX_REFERENCE_LINKS = 5;
-function getOrCreateOfferDeadline(): number {
+function getOrCreateOfferDeadline(hours: number): number {
+  const safeHours = Math.max(1, hours);
+  const durationMs = safeHours * 60 * 60 * 1000;
   const now = Date.now();
   try {
     const raw = localStorage.getItem(OFFER_STORAGE_KEY);
     if (raw) {
-      const parsed = Number.parseInt(raw, 10);
-      if (Number.isFinite(parsed) && parsed > now) {
-        return parsed;
+      if (raw.startsWith('{')) {
+        const parsed = JSON.parse(raw) as { hours?: number; deadline?: number };
+        if (
+          parsed.hours === safeHours &&
+          typeof parsed.deadline === 'number' &&
+          Number.isFinite(parsed.deadline) &&
+          parsed.deadline > now
+        ) {
+          return parsed.deadline;
+        }
       }
     }
-    const nextDeadline = now + OFFER_DURATION_MS;
-    localStorage.setItem(OFFER_STORAGE_KEY, String(nextDeadline));
+    const nextDeadline = now + durationMs;
+    localStorage.setItem(
+      OFFER_STORAGE_KEY,
+      JSON.stringify({ hours: safeHours, deadline: nextDeadline }),
+    );
     return nextDeadline;
   } catch {
-    return now + OFFER_DURATION_MS;
+    return now + durationMs;
   }
 }
 
@@ -184,19 +195,26 @@ export function StartProjectModal({
   const [revisionsChosen, setRevisionsChosen] = useState(false);
   const [urgencyChosen, setUrgencyChosen] = useState(false);
   const [budgetChosen, setBudgetChosen] = useState(false);
-  const [offerDeadline, setOfferDeadline] = useState<number>(
-    getOrCreateOfferDeadline,
+  const [offerDeadline, setOfferDeadline] = useState<number>(() =>
+    getOrCreateOfferDeadline(discountSettings.hours),
   );
   const [remainingMs, setRemainingMs] = useState<number>(() =>
     Math.max(0, offerDeadline - Date.now()),
   );
 
-  // Live 48h countdown ticker
+  // Sync deadline whenever live discount_hours changes from Neon
+  useEffect(() => {
+    const synced = getOrCreateOfferDeadline(discountSettings.hours);
+    setOfferDeadline(synced);
+    setRemainingMs(Math.max(0, synced - Date.now()));
+  }, [discountSettings.hours]);
+
+  // Live countdown ticker
   useEffect(() => {
     const tick = () => {
       const now = Date.now();
       if (offerDeadline <= now) {
-        const next = getOrCreateOfferDeadline();
+        const next = getOrCreateOfferDeadline(discountSettings.hours);
         setOfferDeadline(next);
         setRemainingMs(Math.max(0, next - now));
       } else {
@@ -206,7 +224,7 @@ export function StartProjectModal({
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
-  }, [offerDeadline]);
+  }, [offerDeadline, discountSettings.hours]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -329,7 +347,9 @@ export function StartProjectModal({
     });
   }, [pricingItems]);
 
-  const effectiveDiscountRate = discountSettings.enabled
+  const isDiscountActive =
+    discountSettings.enabled && discountSettings.percent > 0;
+  const effectiveDiscountRate = isDiscountActive
     ? discountSettings.percent / 100
     : 0;
 
@@ -629,14 +649,30 @@ export function StartProjectModal({
       }
     }
 
+    if (isDiscountActive) {
+      const offerText =
+        lang === 'ar'
+          ? `تم تطبيق عرض خصم ${discountSettings.percent}% (${discountSettings.hours} ساعة)`
+          : `${discountSettings.percent}% limited-time discount applied (${discountSettings.hours}h)`;
+      lines.push(
+        `${offerText} (${formatCountdown(remainingMs)})`,
+        `${ui.originalPriceLabel}: ${formatSar(estimate.origMin)} – ${formatSar(
+          estimate.origMax,
+        )} ${ui.currencyUnit}`,
+        `${ui.discountedPriceLabel}: ${formatSar(estimate.discMin)} – ${formatSar(
+          estimate.discMax,
+        )} ${ui.currencyUnit}`,
+      );
+    } else {
+      const estimateLabel =
+        lang === 'ar' ? 'التكلفة التقديرية' : 'Estimated Investment';
+      lines.push(
+        `${estimateLabel}: ${formatSar(estimate.discMin)} – ${formatSar(
+          estimate.discMax,
+        )} ${ui.currencyUnit}`,
+      );
+    }
     lines.push(
-      `${ui.offerAppliedText} (${formatCountdown(remainingMs)})`,
-      `${ui.originalPriceLabel}: ${formatSar(estimate.origMin)} – ${formatSar(
-        estimate.origMax,
-      )} ${ui.currencyUnit}`,
-      `${ui.discountedPriceLabel}: ${formatSar(estimate.discMin)} – ${formatSar(
-        estimate.discMax,
-      )} ${ui.currencyUnit}`,
       `${ui.durationLabel}: ${estimate.minDays} – ${estimate.maxDays} ${ui.daysUnit}`,
     );
 
@@ -673,6 +709,9 @@ export function StartProjectModal({
     budgetPosture,
     targetBudgetSar,
     budgetTradeoffs,
+    isDiscountActive,
+    discountSettings.percent,
+    discountSettings.hours,
     remainingMs,
     estimate,
     clientName,
@@ -1524,31 +1563,47 @@ export function StartProjectModal({
                       </div>
                     </div>
 
-                    {/* Prominent #101820 48-Hour 20% OFF SAR Summary Card */}
+                    {/* Prominent #101820 SAR Summary Card */}
                     <div className="overflow-hidden rounded-3xl border border-[#42D6B0]/50 bg-[#101820] text-[#F1F4F6] shadow-emerald-glow">
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#42D6B0]/25 bg-[#1D3444]/85 px-5 py-3">
-                        <div className="flex items-center gap-2 text-xs font-extrabold text-[#42D6B0]">
-                          <Flame className="h-4 w-4" />
-                          <span>{ui.offerHeadline}</span>
+                      {isDiscountActive && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#42D6B0]/25 bg-[#1D3444]/85 px-5 py-3">
+                          <div className="flex items-center gap-2 text-xs font-extrabold text-[#42D6B0]">
+                            <Flame className="h-4 w-4" />
+                            <span>
+                              {lang === 'ar'
+                                ? `عرض لفترة محدودة — خصم ${discountSettings.percent}% خلال ${discountSettings.hours} ساعة`
+                                : `Limited-Time Offer — ${discountSettings.percent}% OFF (${discountSettings.hours}h)`}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 text-xs">
+                            <span className="text-[#F1F4F6]/75">{ui.endsIn}</span>
+                            <span
+                              dir="ltr"
+                              className="rounded-lg border border-[#42D6B0]/35 bg-[#101820] px-2.5 py-0.5 font-mono font-black tabular-nums text-[#42D6B0]"
+                            >
+                              {formatCountdown(remainingMs)}
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 text-xs">
-                          <span className="text-[#F1F4F6]/75">{ui.endsIn}</span>
-                          <span
-                            dir="ltr"
-                            className="rounded-lg border border-[#42D6B0]/35 bg-[#101820] px-2.5 py-0.5 font-mono font-black tabular-nums text-[#42D6B0]"
-                          >
-                            {formatCountdown(remainingMs)}
-                          </span>
-                        </div>
-                      </div>
+                      )}
 
                       <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
                         <div>
                           <div className="flex items-center gap-2 text-xs text-[#F1F4F6]/75">
-                            <span>{ui.discountedPriceLabel}</span>
-                            <span className="rounded-full bg-[#42D6B0] px-2 py-0.5 text-[10px] font-black text-[#101820]">
-                              {ui.savedBadge}
+                            <span>
+                              {isDiscountActive
+                                ? ui.discountedPriceLabel
+                                : lang === 'ar'
+                                  ? 'التكلفة التقديرية'
+                                  : 'Estimated Investment'}
                             </span>
+                            {isDiscountActive && (
+                              <span className="rounded-full bg-[#42D6B0] px-2 py-0.5 text-[10px] font-black text-[#101820]">
+                                {lang === 'ar'
+                                  ? `وفر ${discountSettings.percent}%`
+                                  : `SAVE ${discountSettings.percent}%`}
+                              </span>
+                            )}
                           </div>
                           <div
                             dir="ltr"
@@ -1560,14 +1615,16 @@ export function StartProjectModal({
                               {ui.currencyUnit}
                             </span>
                           </div>
-                          <div
-                            dir="ltr"
-                            className="mt-1 text-xs text-[#82939E] line-through"
-                          >
-                            {ui.originalPriceLabel}:{' '}
-                            {formatSar(estimate.origMin)} –{' '}
-                            {formatSar(estimate.origMax)} {ui.currencyUnit}
-                          </div>
+                          {isDiscountActive && (
+                            <div
+                              dir="ltr"
+                              className="mt-1 text-xs text-[#82939E] line-through"
+                            >
+                              {ui.originalPriceLabel}:{' '}
+                              {formatSar(estimate.origMin)} –{' '}
+                              {formatSar(estimate.origMax)} {ui.currencyUnit}
+                            </div>
+                          )}
                         </div>
 
                         <div className="flex flex-col justify-center sm:border-s sm:border-[#42D6B0]/20 sm:ps-5">
@@ -1831,9 +1888,11 @@ export function StartProjectModal({
                 </span>
               ) : (
                 <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                  <span className="rounded-md bg-[#101820] px-2 py-0.5 font-bold text-[#42D6B0] dark:bg-[#42D6B0] dark:text-[#101820]">
-                    -20%
-                  </span>
+                  {isDiscountActive && (
+                    <span className="rounded-md bg-[#101820] px-2 py-0.5 font-bold text-[#42D6B0] dark:bg-[#42D6B0] dark:text-[#101820]">
+                      -{discountSettings.percent}%
+                    </span>
+                  )}
                   <div className="leading-tight">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
@@ -1843,25 +1902,31 @@ export function StartProjectModal({
                         {formatSar(estimate.discMin)}–
                         {formatSar(estimate.discMax)} {ui.currencyUnit}
                       </span>
-                      <span
-                        dir="ltr"
-                        className="text-[11px] text-[#82939E] line-through"
-                      >
-                        {formatSar(estimate.origMin)}–
-                        {formatSar(estimate.origMax)}
-                      </span>
+                      {isDiscountActive && (
+                        <span
+                          dir="ltr"
+                          className="text-[11px] text-[#82939E] line-through"
+                        >
+                          {formatSar(estimate.origMin)}–
+                          {formatSar(estimate.origMax)}
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-2 text-[11px] text-[#82939E]">
                       <span dir="ltr">
                         {estimate.minDays}–{estimate.maxDays} {ui.daysUnit}
                       </span>
-                      <span>•</span>
-                      <span
-                        dir="ltr"
-                        className="font-mono font-bold text-[#1D3444] dark:text-[#42D6B0]"
-                      >
-                        {formatCountdown(remainingMs)}
-                      </span>
+                      {isDiscountActive && (
+                        <>
+                          <span>•</span>
+                          <span
+                            dir="ltr"
+                            className="font-mono font-bold text-[#1D3444] dark:text-[#42D6B0]"
+                          >
+                            {formatCountdown(remainingMs)}
+                          </span>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
